@@ -90,6 +90,6 @@ for more info.
 
 [twitter]: http://twitter.com/CocoaPods
 [ruby]: http://www.ruby-lang.org/en/
-[xcodeproj]: https://github.com/cocoapods/xcodeproj
-[tickets]: https://github.com/cocoapods/xcodeproj/issues
+[xcodeproj]: https://github.com/fastlane/xcodeproj
+[tickets]: https://github.com/fastlane/xcodeproj/issues
 [license]: LICENSE
