@@ -6,7 +6,7 @@ Gem::Specification.new do |s|
   s.version  = Xcodeproj::VERSION
   s.license  = 'MIT'
   s.email    = 'eloy.de.enige@gmail.com'
-  s.homepage = 'https://github.com/cocoapods/xcodeproj'
+  s.homepage = 'https://github.com/fastlane/xcodeproj'
   s.authors  = ['Eloy Duran']
 
   s.summary     = 'Create and modify Xcode projects from Ruby.'
