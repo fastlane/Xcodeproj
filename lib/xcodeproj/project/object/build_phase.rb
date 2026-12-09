@@ -238,7 +238,7 @@ module Xcodeproj
         # @return [Hash{String => Hash}] A hash suitable to display the build
         #         phase to the user.
         #
-        def pretty_print
+        def pretty_print_value
           {
             display_name => {
               'Destination Path' => dst_path,
@@ -247,6 +247,7 @@ module Xcodeproj
             },
           }
         end
+        private :pretty_print_value
 
         # Alias method for #dst_subfolder_spec=, which accepts symbol values
         # instead of numeric string values.
@@ -339,7 +340,7 @@ module Xcodeproj
         # @return [Hash{String => Hash}] A hash suitable to display the build
         #         phase to the user.
         #
-        def pretty_print
+        def pretty_print_value
           {
             display_name => {
               'Input File List Paths' => input_file_list_paths || [],
@@ -351,6 +352,7 @@ module Xcodeproj
             },
           }
         end
+        private :pretty_print_value
       end
 
       #-----------------------------------------------------------------------#
