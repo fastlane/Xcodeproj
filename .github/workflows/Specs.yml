@@ -22,16 +22,27 @@ jobs:
         include:
           - os: macos-26
             ruby: '3.2'
+          # Bundler 2.4.13 from Gemfile.lock does not run on Ruby 4.1
+          - os: ubuntu-24.04
+            ruby: 4.1.0-preview2
+            bundler: latest
+            preview: true
 
     name: ${{ matrix.os }} / Ruby ${{ matrix.ruby }}
     runs-on: ${{ matrix.os }}
+    # A Ruby preview can fail without failing the run
+    continue-on-error: ${{ matrix.preview == true }}
+    env:
+      # Keep the latest Bundler on the preview instead of switching to Gemfile.lock's
+      BUNDLE_VERSION: ${{ matrix.preview && 'system' || 'lockfile' }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: ${{ matrix.ruby }}
+          bundler: ${{ matrix.bundler || 'Gemfile.lock' }}
           bundler-cache: true
 
       - name: Run Tests
