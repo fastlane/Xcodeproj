@@ -42,6 +42,7 @@ module Xcodeproj
   #
   class Project
     include Object
+    include PrettyPrint
 
     # @return [Pathname] the path of the project.
     #
@@ -332,7 +333,7 @@ module Xcodeproj
     # @return [Hash{String => Hash}] A hash suitable to display the project
     #         to the user.
     #
-    def pretty_print
+    def pretty_print_value
       build_configurations = root_object.build_configuration_list.build_configurations
       {
         'File References' => root_object.main_group.pretty_print.values.first,
@@ -340,6 +341,7 @@ module Xcodeproj
         'Build Configurations' => build_configurations.sort_by(&:name).map(&:pretty_print),
       }
     end
+    private :pretty_print_value
 
     # Serializes the project in the xcodeproj format using the path provided
     # during initialization or the given path (`xcodeproj` file). If a path is

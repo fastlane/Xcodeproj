@@ -49,7 +49,7 @@ module Xcodeproj
         # @return [Hash{String => Hash}] A hash suitable to display the object
         #         to the user.
         #
-        def pretty_print
+        def pretty_print_value
           data = {}
           data['Build Settings'] = sorted_build_settings
           if base_configuration_reference
@@ -57,6 +57,7 @@ module Xcodeproj
           end
           { name => data }
         end
+        private :pretty_print_value
 
         def to_hash_as(method = :to_hash)
           super.tap do |hash|
