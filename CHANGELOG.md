@@ -22,6 +22,10 @@
 * Require rexml 3.4.2 or later.  
   [Jerome Lacoste](https://github.com/lacostej)
 
+* Write data values that `Plist.read_from_path` returned as data, not as strings.  
+  [Jerome Lacoste](https://github.com/lacostej)
+  [#1079](https://github.com/fastlane/Xcodeproj/issues/1079)
+
 
 ## 1.28.1 (2026-07-06)
 
