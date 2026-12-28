@@ -22,6 +22,9 @@
 * Require rexml 3.4.2 or later.  
   [Jerome Lacoste](https://github.com/lacostej)
 
+* Read xcconfig files with non-ASCII characters when the locale is not UTF-8.  
+  [Jerome Lacoste](https://github.com/lacostej)
+
 
 ## 1.28.1 (2026-07-06)
 
