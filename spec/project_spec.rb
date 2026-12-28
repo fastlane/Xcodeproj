@@ -200,7 +200,7 @@ module ProjectSpecs
         @path = @dir + '8.0-format.xcodeproj'
         contents = File.read(@path + 'project.pbxproj').sub!(/classes\s*=\s*{\s*}\s*;/m, '')
         raise 'sub failed' unless contents
-        File.expects(:read).with(@path.join('project.pbxproj').to_s).returns(contents)
+        File.expects(:read).with(@path.join('project.pbxproj').to_s, :encoding => 'UTF-8').returns(contents)
         @project = Xcodeproj::Project.open(@path)
         @project.classes.should == {}
       end

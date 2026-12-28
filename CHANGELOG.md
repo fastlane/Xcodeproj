@@ -22,6 +22,10 @@
 * Require rexml 3.4.2 or later.  
   [Jerome Lacoste](https://github.com/lacostej)
 
+* Open projects with non-ASCII characters when the locale is not UTF-8, for example in an Xcode run script.  
+  [Jerome Lacoste](https://github.com/lacostej)
+  [#870](https://github.com/CocoaPods/Xcodeproj/issues/870)
+
 
 ## 1.28.1 (2026-07-06)
 
