@@ -23,7 +23,9 @@
   [Jerome Lacoste](https://github.com/lacostej)
 
 * Read binary plists that are not valid UTF-8 instead of raising `ArgumentError`.  
+  [iBobo](https://github.com/ibobo)
   [Jerome Lacoste](https://github.com/lacostej)
+  [#1019](https://github.com/fastlane/Xcodeproj/pull/1019)
   [Nanaimo#63](https://github.com/CocoaPods/Nanaimo/issues/63)
 
 
