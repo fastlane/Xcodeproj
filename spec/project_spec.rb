@@ -92,6 +92,23 @@ module ProjectSpecs
         @project = Xcodeproj::Project.new('foo.xcodeproj', false, object_version)
         @project.object_version.should == object_version.to_s
       end
+
+      it 'sets the compatibility version for object versions 49, 71, 73 to 76, 90 and 110' do
+        {
+          49 => 'Xcode 9.0',
+          71 => 'Xcode 16.0',
+          73 => 'Xcode 16.0',
+          74 => 'Xcode 16.0',
+          75 => 'Xcode 16.0',
+          76 => 'Xcode 16.0',
+          90 => 'Xcode 16.3',
+          110 => 'Xcode 27.0',
+        }.each do |object_version, compatibility_version|
+          project = Xcodeproj::Project.new('foo.xcodeproj', false, object_version)
+          project.object_version.should == object_version.to_s
+          project.root_object.compatibility_version.should == compatibility_version
+        end
+      end
     end
 
     #-------------------------------------------------------------------------#
