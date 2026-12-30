@@ -1,5 +1,16 @@
 # Xcodeproj Changelog
 
+## Master
+
+##### Enhancements
+
+* None.
+
+##### Bug Fixes
+
+* None.
+
+
 ## 1.29.0 (2026-12-30)
 
 ##### Enhancements
