@@ -4,12 +4,23 @@
 
 ##### Enhancements
 
+* None.
+
+##### Bug Fixes
+
+* None.
+
+
+## 1.29.0 (2026-12-30)
+
+##### Enhancements
+
 * Allow colored2 4.x, which no longer modifies a string literal that Ruby 3.4 warns about.  
   [Jerome Lacoste](https://github.com/lacostej)
   [#1054](https://github.com/CocoaPods/Xcodeproj/issues/1054)
 
-* Run the specs on Ruby 4.0 in CI. The development Gemfile moves to rake 13 and drops the unused
-  CodeClimate reporter, which needed `ostruct` and `logger`, and the spec task no longer nests
+* Run the specs on Ruby 4.0 and 4.1 in CI. The development Gemfile moves to rake 13 and drops the
+  unused CodeClimate reporter, which needed `ostruct` and `logger`, and the spec task no longer nests
   `bundle exec`.  
   [Jerome Lacoste](https://github.com/lacostej)
 
