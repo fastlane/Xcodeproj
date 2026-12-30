@@ -1,14 +1,6 @@
 # Xcodeproj Changelog
 
-## Master
-
-##### Enhancements
-
-* None.
-
-##### Bug Fixes
-
-* None.
+After 1.29.0, `rake version_bump` writes the entries from the pull request titles.
 
 
 ## 1.29.0 (2026-12-30)
