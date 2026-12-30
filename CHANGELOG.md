@@ -19,8 +19,8 @@
   [Jerome Lacoste](https://github.com/lacostej)
   [#1054](https://github.com/CocoaPods/Xcodeproj/issues/1054)
 
-* Run the specs on Ruby 4.0 in CI. The development Gemfile moves to rake 13 and drops the unused
-  CodeClimate reporter, which needed `ostruct` and `logger`, and the spec task no longer nests
+* Run the specs on Ruby 4.0 and 4.1 in CI. The development Gemfile moves to rake 13 and drops the
+  unused CodeClimate reporter, which needed `ostruct` and `logger`, and the spec task no longer nests
   `bundle exec`.  
   [Jerome Lacoste](https://github.com/lacostej)
 
