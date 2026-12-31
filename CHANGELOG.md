@@ -5,9 +5,9 @@ After 1.29.0, `rake version_bump` writes the entries from the pull request title
 
 ## 1.29.1 (2026-12-31)
 
-* Open projects with non-ASCII characters whatever the locale (#1081) via Jerome Lacoste (@lacostej)
-* Read xcconfig files with non-ASCII characters whatever the locale (#1082) via Jerome Lacoste (@lacostej)
-* Write the release notes from pull request titles (#1086) via Jerome Lacoste (@lacostej)
+* Open projects with non-ASCII characters whatever the locale ([#1081](https://github.com/fastlane/Xcodeproj/pull/1081)) via Jerome Lacoste ([@lacostej](https://github.com/lacostej))
+* Read xcconfig files with non-ASCII characters whatever the locale ([#1082](https://github.com/fastlane/Xcodeproj/pull/1082)) via Jerome Lacoste ([@lacostej](https://github.com/lacostej))
+* Write the release notes from pull request titles ([#1086](https://github.com/fastlane/Xcodeproj/pull/1086)) via Jerome Lacoste ([@lacostej](https://github.com/lacostej))
 
 
 ## 1.29.0 (2026-12-30)
