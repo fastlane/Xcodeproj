@@ -1,6 +1,9 @@
 # Xcodeproj Changelog
 
-## Master
+After 1.29.0, `rake version_bump` writes the entries from the pull request titles.
+
+
+## 1.29.0 (2026-12-30)
 
 ##### Enhancements
 
@@ -8,8 +11,8 @@
   [Jerome Lacoste](https://github.com/lacostej)
   [#1054](https://github.com/CocoaPods/Xcodeproj/issues/1054)
 
-* Run the specs on Ruby 4.0 in CI. The development Gemfile moves to rake 13 and drops the unused
-  CodeClimate reporter, which needed `ostruct` and `logger`, and the spec task no longer nests
+* Run the specs on Ruby 4.0 and 4.1 in CI. The development Gemfile moves to rake 13 and drops the
+  unused CodeClimate reporter, which needed `ostruct` and `logger`, and the spec task no longer nests
   `bundle exec`.  
   [Jerome Lacoste](https://github.com/lacostej)
 
@@ -21,10 +24,6 @@
 
 * Require rexml 3.4.2 or later.  
   [Jerome Lacoste](https://github.com/lacostej)
-
-* Keep `fileSystemSynchronizedGroups` on aggregate targets when saving.  
-  [Jerome Lacoste](https://github.com/lacostej)
-  [#1058](https://github.com/CocoaPods/Xcodeproj/issues/1058)
 
 
 ## 1.28.1 (2026-07-06)
