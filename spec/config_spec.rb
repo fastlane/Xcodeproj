@@ -251,6 +251,21 @@ Y = 123
       }
     end
 
+    it 'reads UTF-8 whatever the locale' do
+      path = temporary_directory + 'utf8.xcconfig'
+      external = Encoding.default_external
+      begin
+        [Encoding::US_ASCII, Encoding::ISO_8859_1].each do |encoding|
+          Encoding.default_external = encoding
+          File.binwrite(path, "PRODUCT_NAME = Café\n")
+          Xcodeproj::Config.new(path).to_hash.should == { 'PRODUCT_NAME' => 'Café' }
+          Xcodeproj::Config.new(path.to_s).to_hash.should == { 'PRODUCT_NAME' => 'Café' }
+        end
+      ensure
+        Encoding.default_external = external
+      end
+    end
+
     it 'can be created from file with comments inside' do
       config = Xcodeproj::Config.new(fixture_path('with-comments.xcconfig'))
       config.to_hash.should == { 'Key' => 'Value' }
