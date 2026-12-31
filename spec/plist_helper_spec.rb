@@ -131,6 +131,19 @@ EOS
         Plist.read_from_path(@plist).should == hash
       end
 
+      it 'reads UTF-8 whatever the locale' do
+        external = Encoding.default_external
+        begin
+          [Encoding::US_ASCII, Encoding::ISO_8859_1].each do |encoding|
+            Encoding.default_external = encoding
+            File.binwrite(@plist, '{ name = "Café"; }')
+            Plist.read_from_path(@plist).should == { 'name' => 'Café' }
+          end
+        ensure
+          Encoding.default_external = external
+        end
+      end
+
       it 'serializes dictionaries in order' do
         Plist.write_to_path({ 'z' => 'z', 'a' => 'a' }, @plist)
         expected = <<-EOS

@@ -16,7 +16,7 @@ module Xcodeproj
       unless File.exist?(path)
         raise Informative, "The plist file at path `#{path}` doesn't exist."
       end
-      contents = File.read(path)
+      contents = File.read(path, :encoding => 'UTF-8')
       # Before any regex: binary plists are often not valid UTF-8, and matching one raises ArgumentError (Nanaimo#63).
       binary = contents.start_with?('bplist')
       if !binary && file_in_conflict?(contents)

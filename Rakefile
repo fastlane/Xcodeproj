@@ -23,6 +23,8 @@ begin
   end
 
   require 'bundler/gem_tasks'
+  # The Publish workflow creates the tag: Bundler would name it v1.29.0, and our tags have no v
+  Rake::Task['release:source_control_push'].clear
 
   # Release tasks
   #-----------------------------------------------------------------------------#
