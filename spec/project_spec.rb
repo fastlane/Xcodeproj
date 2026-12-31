@@ -58,11 +58,19 @@ module ProjectSpecs
         project.root_object.compatibility_version.should == 'Xcode 9.3'
       end
 
-      it 'raises when a compatibiliy version string cannot be found for an unknown object version' do
-        e = should.raise ArgumentError do
-          Xcodeproj::Project.new('foo.xcodeproj', false, 999)
+      it 'leaves out the compatibility version of an unknown object version' do
+        project = Xcodeproj::Project.new('foo.xcodeproj', false, 999)
+        project.object_version.should == '999'
+        project.root_object.to_hash.should.not.include?('compatibilityVersion')
+      end
+
+      it 'raises when the object version is not an integer' do
+        [nil, '77'].each do |object_version|
+          e = should.raise ArgumentError do
+            Xcodeproj::Project.new('foo.xcodeproj', false, object_version)
+          end
+          e.message.should == "[Xcodeproj] The object version must be an integer, got `#{object_version.inspect}`."
         end
-        e.message.should == '[Xcodeproj] Unable to find compatibility version string for object version `999`.'
       end
 
       it 'initializes the root object products group' do

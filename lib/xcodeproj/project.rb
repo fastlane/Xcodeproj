@@ -81,9 +81,11 @@ module Xcodeproj
       unless skip_initialization
         initialize_from_scratch
         @object_version = object_version.to_s
-        if Constants::COMPATIBILITY_VERSION_BY_OBJECT_VERSION.key?(object_version)
-          root_object.compatibility_version = Constants::COMPATIBILITY_VERSION_BY_OBJECT_VERSION[object_version]
+        unless object_version.is_a?(Integer)
+          raise ArgumentError, "[Xcodeproj] The object version must be an integer, got `#{object_version.inspect}`."
         end
+        # Left out of the project when the object version is newer than the ones we know
+        root_object.compatibility_version = Constants::COMPATIBILITY_VERSION_BY_OBJECT_VERSION[object_version]
       end
     end
 
