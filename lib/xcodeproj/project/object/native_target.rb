@@ -229,6 +229,22 @@ module Xcodeproj
           build_phases.grep(PBXShellScriptBuildPhase)
         end
 
+        # In addition to removing the target, this removes its attributes from
+        # the project, its configurations, build files and dependency proxies.
+        #
+        # @see AbstractObject#remove_from_project
+        #
+        # @return [void]
+        #
+        def remove_from_project
+          target_attributes = project.root_object.attributes['TargetAttributes']
+          target_attributes.delete(uuid) if target_attributes
+          build_configuration_list.build_configurations.clear if build_configuration_list
+          build_phases.each { |phase| phase.files.clear } if respond_to?(:build_phases)
+          dependencies.each { |dependency| dependency.target_proxy = nil }
+          super
+        end
+
         # Adds a dependency on the given target.
         #
         # @param  [AbstractTarget] target

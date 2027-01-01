@@ -742,6 +742,32 @@ module ProjectSpecs
 
     #----------------------------------------#
 
+    describe '#remove_from_project' do
+      it 'leaves nothing that belongs to the target in the project' do
+        @project.new_target(:framework, 'Kept', :osx)
+        @project.root_object.attributes['TargetAttributes'] = {}
+        before = @project.objects.map(&:uuid).sort
+        target = @project.new_target(:framework, 'Removed', :osx)
+        @project.root_object.attributes['TargetAttributes'][target.uuid] = { 'ProvisioningStyle' => 'Manual' }
+        target.add_dependency(@project.targets.first)
+        product = target.product_reference
+
+        target.remove_from_project
+        @project.root_object.attributes['TargetAttributes'].should == {}
+        (@project.objects.map(&:uuid) - [product.uuid]).sort.should == before
+      end
+
+      it 'also works for aggregate targets' do
+        before = @project.objects.map(&:uuid).sort
+        target = @project.new_aggregate_target('Removed')
+        target.new_shell_script_build_phase
+        target.remove_from_project
+        @project.objects.map(&:uuid).sort.should == before
+      end
+    end
+
+    #----------------------------------------#
+
     describe 'AbstractObject Hooks' do
       before do
         @target = @project.new_target(:framework, 'Pods', :ios)
