@@ -1,0 +1,68 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Makes Xcode save a copy of a project, then shows what Xcodeproj changes in the file Xcode wrote.
+# See docs/XcodeFormat.md.
+#
+# Exits with 0 when Xcodeproj changes nothing, 1 when it changes something, 2 when the comparison failed.
+
+$LOAD_PATH.unshift(File.expand_path('../lib', __dir__))
+require 'xcodeproj'
+require 'fileutils'
+require 'open3'
+require 'tmpdir'
+
+# Importing a translation makes Xcode save the project. It needs a strings file to translate.
+STRINGS = %("hello" = "Hello";\n)
+XLIFF = <<~XML
+  <?xml version="1.0" encoding="UTF-8"?>
+  <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+    <file original="en.lproj/CompareWithXcode.strings" source-language="en" target-language="da" datatype="plaintext">
+      <body><trans-unit id="hello"><source>Hello</source><target>Hej</target></trans-unit></body>
+    </file>
+  </xliff>
+XML
+
+def fail_with(message)
+  warn message
+  exit 2
+end
+
+def same?(title, from, to)
+  diff, = Open3.capture2('diff', '-u', '-L', 'before', '-L', 'after', from, to)
+  puts "\n== #{title}", diff.empty? ? 'Nothing.' : diff
+  diff.empty?
+end
+
+def object_version(path)
+  File.read(path)[/objectVersion = (\d+)/, 1]
+end
+
+source = ARGV.first
+unless ARGV.size == 1 && File.file?("#{source}/project.pbxproj")
+  fail_with "Usage: [DEVELOPER_DIR=…] #{$PROGRAM_NAME} path/to/Project.xcodeproj"
+end
+source = File.expand_path(source)
+original = File.join(source, 'project.pbxproj')
+
+Dir.mktmpdir do |dir|
+  # The whole folder, so that Xcode finds local packages, subprojects and xcconfig files.
+  FileUtils.cp_r("#{File.dirname(source)}/.", dir)
+  project = File.join(dir, File.basename(source))
+  saved = File.join(project, 'project.pbxproj')
+  FileUtils.mkdir_p("#{dir}/en.lproj")
+  File.write("#{dir}/en.lproj/CompareWithXcode.strings", STRINGS)
+  File.write("#{dir}/da.xliff", XLIFF)
+
+  version, = Open3.capture2('xcodebuild', '-version')
+  log, status = Open3.capture2e('xcodebuild', '-importLocalizations', '-localizationPath', "#{dir}/da.xliff",
+                                '-project', project, :chdir => dir)
+  fail_with "#{log}\nXcode could not save the project." unless status.success?
+
+  puts "#{version.lines.first.chomp}, objectVersion #{object_version(original)} saved as #{object_version(saved)}"
+  same?('What Xcode changed in the project', original, saved)
+
+  ours = File.join(dir, 'Ours.xcodeproj')
+  Xcodeproj::Project.open(project).save(ours)
+  exit same?('What Xcodeproj changes in the file saved by Xcode', saved, "#{ours}/project.pbxproj") ? 0 : 1
+end
