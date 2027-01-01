@@ -265,7 +265,7 @@ module Xcodeproj
         def base_configuration_reference_real_path
           if base_configuration_reference
             base_configuration_reference.real_path
-          elsif base_configuration_reference_anchor
+          elsif base_configuration_reference_anchor && base_configuration_reference_relative_path
             base_configuration_reference_anchor.real_path + base_configuration_reference_relative_path
           end
         end

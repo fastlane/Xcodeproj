@@ -72,14 +72,14 @@ module Xcodeproj
         # source tree.
         #
         def real_path
-            GroupableHelper.real_path(self)
+          GroupableHelper.real_path(self)
         end
 
         # @return [Pathname] the path of the file without resolving the
         # source tree.
         #
         def full_path
-            GroupableHelper.full_path(self)
+          GroupableHelper.full_path(self)
         end
 
         def display_name
