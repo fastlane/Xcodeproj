@@ -280,7 +280,9 @@ module Xcodeproj
           object_plist.delete('isa')
 
           simple_attributes.each do |attrb|
-            attrb.set_value(self, object_plist[attrb.plist_name])
+            value = object_plist[attrb.plist_name]
+            value = value.to_s if value.is_a?(Integer) # XML projects can contain integers
+            attrb.set_value(self, value)
             object_plist.delete(attrb.plist_name)
           end
 
