@@ -414,7 +414,7 @@ module Xcodeproj
         # @return [Hash{String => Hash}] A hash suitable to display the object
         #         to the user.
         #
-        def pretty_print
+        def pretty_print_value
           {
             display_name => {
               'Build Phases' => build_phases.map(&:pretty_print),
@@ -422,6 +422,7 @@ module Xcodeproj
             },
           }
         end
+        private :pretty_print_value
       end
 
       #-----------------------------------------------------------------------#

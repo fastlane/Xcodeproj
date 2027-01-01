@@ -65,13 +65,14 @@ module Xcodeproj
         # @return [Hash{String => Hash}, String] A hash suitable to display the
         #         object to the user.
         #
-        def pretty_print
+        def pretty_print_value
           if settings.nil? || settings.empty?
             display_name
           else
             { display_name => settings }
           end
         end
+        private :pretty_print_value
 
         def ascii_plist_annotation
           # Several phases can share a build file: name the first one.

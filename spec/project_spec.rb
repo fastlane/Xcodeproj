@@ -466,6 +466,20 @@ module ProjectSpecs
           } } } }
       end
 
+      it 'supports Ruby pretty printers for the project and its nested objects' do
+        require 'pp'
+        target = @project.new_target(:application, 'App', :ios, '12.0')
+        file = @project.new_file('main.m')
+        build_file = target.source_build_phase.add_file_reference(file)
+        objects = [
+          @project, @project.main_group, file, target, target.build_configurations.first, build_file,
+          target.new_copy_files_build_phase('Copy'), target.new_shell_script_build_phase('Script')
+        ]
+        objects.each do |object|
+          PP.pp([object], +'').should == PP.pp([object.pretty_print], +'')
+        end
+      end
+
       it 'returns a pretty print representation' do
         pretty_print = @project.pretty_print
         pretty_print['Build Configurations'] = []
