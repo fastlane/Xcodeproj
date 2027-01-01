@@ -577,6 +577,14 @@ module ProjectSpecs
         @target.frameworks_build_phases.class.should == PBXFrameworksBuildPhase
       end
 
+      it 'creates a new build phase after the previous one was removed' do
+        removed = @target.frameworks_build_phase
+        removed.remove_from_project
+        phase = @target.frameworks_build_phase
+        phase.should.not.equal?(removed)
+        @target.build_phases.should.include?(phase)
+      end
+
       it "creates a new 'copy files build phase'" do
         before = @target.copy_files_build_phases.count
         @target.new_copy_files_build_phase
