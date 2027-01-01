@@ -9,6 +9,18 @@ module ProjectSpecs
 
     #----------------------------------------#
 
+    it 'keeps the name of any build phase when saving' do
+      target = @project.new_target(:framework, 'Framework', :osx)
+      target.source_build_phase.name = 'Build Sources'
+      path = SpecHelper.temporary_directory + 'Project.xcodeproj'
+      @project.save(path)
+      phase = Xcodeproj::Project.open(path).targets.first.source_build_phase
+      phase.name.should == 'Build Sources'
+      phase.display_name.should == 'Build Sources'
+    end
+
+    #----------------------------------------#
+
     describe '#add_file_reference' do
       it 'can add a file reference to its build files' do
         file = @project.new_file('some/file')
