@@ -329,6 +329,20 @@ module ProjectSpecs
         contents.should.include('Cédric')
       end
 
+      it 'decomposes accented characters in comments only, as Xcode does' do
+        @project.main_group.new_group("caf\u00e9 \ud55c")
+        @project.main_group.new_group("a \u2260 b") # not decomposed by Xcode
+        file = @project.new_file("\u00e9.m")
+        @project.new_target(:static_library, "Cibl\u00e9", :ios).add_file_references([file])
+        @project.save(@tmp_path)
+        contents = File.read(@tmp_path + 'project.pbxproj')
+        contents.should.include("/* cafe\u0301 \u1112\u1161\u11ab */")
+        contents.should.include(%(name = "caf\u00e9 \ud55c";))
+        contents.should.include("/* a \u2260 b */")
+        contents.should.include("/* e\u0301.m in Sources */")
+        contents.should.include(%(/* Build configuration list for PBXNativeTarget "Cible\u0301" */))
+      end
+
       it 'saves a name containing */ so that the project can be opened again' do
         @project.main_group.new_group('Group */ Name')
         @project.save(@tmp_path)
