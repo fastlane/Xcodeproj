@@ -36,6 +36,15 @@ module ProjectSpecs
     #----------------------------------------#
 
     describe 'Helpers' do
+      it 'returns that a target without a product is not a test, extension or launchable target' do
+        [PBXAggregateTarget, PBXLegacyTarget].each do |klass|
+          target = @project.new(klass)
+          target.test_target_type?.should.be.false
+          target.extension_target_type?.should.be.false
+          target.launchable_target_type?.should.be.false
+        end
+      end
+
       before do
         @target = @project.new_target(:static_library, 'Pods', :ios)
       end

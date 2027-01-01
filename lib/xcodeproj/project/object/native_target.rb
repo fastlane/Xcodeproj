@@ -96,6 +96,24 @@ module Xcodeproj
           end
         end
 
+        # @return [Boolean] Whether the target is a test target.
+        #
+        def test_target_type?
+          false
+        end
+
+        # @return [Boolean] Whether the target is an extension.
+        #
+        def extension_target_type?
+          false
+        end
+
+        # @return [Boolean] Whether the target is launchable.
+        #
+        def launchable_target_type?
+          false
+        end
+
         # @return [String] the SDK that the target should use.
         #
         def sdk
