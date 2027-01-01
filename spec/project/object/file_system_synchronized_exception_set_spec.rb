@@ -67,4 +67,64 @@ module ProjectSpecs
       }
     end
   end
+
+  describe PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet do
+    it 'has a display name when its build phase has no name' do
+      group = @project.new(PBXFileSystemSynchronizedRootGroup)
+      group.path = 'Src'
+      set = @project.new(PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet)
+      group.exceptions << set
+      set.build_phase = @project.new(PBXSourcesBuildPhase)
+      set.display_name.should == 'Exceptions for "Src" folder in "Sources" build phase'
+    end
+
+    it 'keeps the attributes of its files' do
+      attributes = { 'a.h' => ['Public'] }
+      plist = { 'F00BA4' => { 'isa' => 'PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet', 'attributesByRelativePath' => attributes } }
+      set = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet.new(@project, 'F00BA4')
+      set.configure_with_plist(plist)
+      set.to_hash['attributesByRelativePath'].should == attributes
+    end
+  end
+
+  describe 'The comments of exception sets' do
+    before do
+      @target = @project.new_target(:application, 'App', :ios)
+      @group = @project.new(PBXFileSystemSynchronizedRootGroup)
+      @group.path = 'Src'
+      @project.main_group << @group
+    end
+
+    def phase_set(phase)
+      set = @project.new(PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet)
+      @group.exceptions << set
+      set.build_phase = phase
+      set
+    end
+
+    it 'describe the exception from objectVersion 77, as in Xcode' do
+      @project.stubs(:object_version).returns('77')
+      set = @project.new(PBXFileSystemSynchronizedBuildFileExceptionSet)
+      @group.exceptions << set
+      set.target = @target
+      set.ascii_plist_annotation.should == ' Exceptions for "Src" folder in "App" target '
+      {
+        @target.new_copy_files_build_phase('Embed') => 'Embed',
+        @target.new_copy_files_build_phase => 'Copy Files',
+        @target.resources_build_phase => 'Copy Bundle Resources',
+        @target.frameworks_build_phase => 'Link Binary With Libraries',
+        @target.headers_build_phase => 'Headers',
+        @target.source_build_phase => 'Compile Sources',
+      }.each do |phase, name|
+        phase_set(phase).ascii_plist_annotation.should == %( Exceptions for "Src" folder in "#{name}" phase from "App" target )
+      end
+    end
+
+    it 'are the class names below objectVersion 77, as in Xcode' do
+      @project.stubs(:object_version).returns('73')
+      set = @project.new(PBXFileSystemSynchronizedBuildFileExceptionSet)
+      set.ascii_plist_annotation.should == ' PBXFileSystemSynchronizedBuildFileExceptionSet '
+      phase_set(@target.source_build_phase).ascii_plist_annotation.should == ' PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet '
+    end
+  end
 end
