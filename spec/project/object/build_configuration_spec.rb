@@ -108,19 +108,53 @@ module ProjectSpecs
           @configuration.resolve_build_setting('missing_ref_array').should == ['']
         end
 
-        it 'resolves self-recursive references to nil' do
-          @configuration.resolve_build_setting('self_recursive').should.nil?
+        it 'resolves self-recursive references to the inherited value' do
+          @configuration.resolve_build_setting('self_recursive').should == 'hi '
+          @project.build_configuration_list['Release'].build_settings['self_recursive'] = 'project'
+          @configuration.name = 'Release'
+          @configuration.resolve_build_setting('self_recursive').should == 'hi project'
         end
 
         it 'is stict about a variable only being surrounded by braces or parens' do
           @configuration.resolve_build_setting('mixes_braces_and_parens').should == '${ab) $(cd}){})'
         end
 
-        it 'resolves mutually-recursive references to nil' do
-          @configuration.resolve_build_setting('mutually_recursive_1').should.nil?
-          @configuration.resolve_build_setting('mutually_recursive_2').should.nil?
-          @configuration.resolve_build_setting('mutually_recursive_nested').should.nil?
-          @configuration.resolve_build_setting('mutually_recursive').should.nil?
+        it 'resolves mutually-recursive references like Xcode, whatever the length of the loop' do
+          @configuration.resolve_build_setting('mutually_recursive_1').should == 'mr2=mr1='
+          @configuration.resolve_build_setting('mutually_recursive_2').should == 'mr1=mr2='
+          @configuration.resolve_build_setting('mutually_recursive_nested').should == 'm1: mr2=mr1= m2: mr2=mr1='
+          @configuration.resolve_build_setting('mutually_recursive').should == 'mn: m1: mr2=mr1= m2: mr2=mr1='
+          @configuration.build_settings = { 'A' => '$(B)1', 'B' => '$(C)2', 'C' => '$(A)3' }
+          @configuration.resolve_build_setting('A').should == '321'
+        end
+
+        it 'resolves names without braces or parens like Xcode' do
+          @configuration.build_settings = { 'A' => 'a', 'A_B' => 'b' }
+          {
+            '$A' => 'a', 'x $A/y.z' => 'x a/y.z', '$A_B-$A' => 'b-a', # the whole name is used
+            '$A.b' => '$A.b', # a dot is part of the name
+            'pa$word' => 'pa$word', '$1' => '$1', # not a setting
+          }.each do |value, expected|
+            @configuration.build_settings['KEY'] = value
+            @configuration.resolve_build_setting('KEY').should == expected
+          end
+        end
+
+        it 'uses the default value of a reference if the setting is empty' do
+          @configuration.build_settings = { 'A' => 'a', 'EMPTY' => '' }
+          {
+            '$(A:default=x)' => 'a', '$(EMPTY:default=x)' => 'x', '${MISSING:default=a b}.c' => 'a b.c',
+            '[$(MISSING:default=)]' => '[]', '$(MISSING:default=$(EMPTY:default=$(A)))' => 'a',
+            '$(KEY:default=x)' => 'x', '$(inherited:default=x)' => 'x'
+          }.each do |value, expected|
+            @configuration.build_settings['KEY'] = value
+            @configuration.resolve_build_setting('KEY').should == expected
+          end
+        end
+
+        it 'resolves a reference to an array in a string' do
+          @configuration.build_settings = { 'LIST' => %w(a b), 'KEY' => '$(LIST) c' }
+          @configuration.resolve_build_setting('KEY').should == 'a b c'
         end
       end
     end
