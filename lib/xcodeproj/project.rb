@@ -698,7 +698,7 @@ module Xcodeproj
     #         the name of the target product.
     #
     # @param  [Symbol] platform
-    #         the platform of the target. Can be `:ios` or `:osx`.
+    #         the platform of the target. Can be `:ios`, `:osx`, `:tvos`, `:visionos`, or `:watchos`.
     #
     # @param  [String] deployment_target
     #         the deployment target for the platform.
@@ -729,7 +729,7 @@ module Xcodeproj
     #         the name of the resources bundle.
     #
     # @param  [Symbol] platform
-    #         the platform of the resources bundle. Can be `:ios` or `:osx`.
+    #         the platform of the resources bundle. Can be `:ios`, `:osx`, `:tvos`, `:visionos`, or `:watchos`.
     #
     # @return [PBXNativeTarget] the target.
     #
@@ -755,7 +755,7 @@ module Xcodeproj
     #         targets, which should be added as dependencies.
     #
     # @param  [Symbol] platform
-    #         the platform of the aggregate target. Can be `:ios` or `:osx`.
+    #         the platform of the aggregate target. Can be `:ios`, `:osx`, `:tvos`, `:visionos`, or `:watchos`.
     #
     # @param  [String] deployment_target
     #         the deployment target for the platform.
