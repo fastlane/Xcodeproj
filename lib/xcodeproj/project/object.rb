@@ -413,7 +413,7 @@ module Xcodeproj
         def nested_object_for_hash(object, method)
           case method
           when :to_ascii_plist
-            Nanaimo::String.new(object.uuid, object.ascii_plist_annotation)
+            Nanaimo::String.new(object.uuid, object.ascii_plist_comment)
           else
             object.uuid
           end
@@ -423,8 +423,22 @@ module Xcodeproj
           " #{display_name} "
         end
 
+        # The characters Xcode decomposes in comments: all but these ranges, as in macOS file names.
+        DECOMPOSED_IN_COMMENTS = /[^\u2000-\u2fff\uf900-\ufaff\u{2f800}-\u{2faff}]+/
+        private_constant :DECOMPOSED_IN_COMMENTS
+
+        # @return [String] the annotation with its accented characters decomposed, as Xcode writes it.
+        #
+        def ascii_plist_comment
+          annotation = ascii_plist_annotation
+          return annotation if annotation.nil? || annotation.ascii_only?
+          return annotation unless annotation.encoding == Encoding::UTF_8 && annotation.valid_encoding?
+
+          annotation.gsub(DECOMPOSED_IN_COMMENTS) { |characters| characters.unicode_normalize(:nfd) }
+        end
+
         def to_ascii_plist
-          Nanaimo::Dictionary.new(to_hash_as(:to_ascii_plist), ascii_plist_annotation)
+          Nanaimo::Dictionary.new(to_hash_as(:to_ascii_plist), ascii_plist_comment)
         end
 
         # Returns a cascade representation of the object without UUIDs.
