@@ -210,7 +210,8 @@ module Xcodeproj
             object.source_tree = source_tree
 
             if source_tree == SOURCE_TREES_BY_KEY[:absolute]
-              unless path.absolute?
+              # Xcode also accepts a path that starts with a build setting
+              unless path.absolute? || path.to_s.start_with?('$(', '${')
                 raise '[Xcodeproj] Attempt to set a relative path with an ' \
                   "absolute source tree: `#{path}`"
               end
