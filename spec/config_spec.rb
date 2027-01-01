@@ -351,6 +351,19 @@ Y = 123
       config.to_hash['OTHER_LDFLAGS'].should == '-ObjC -l"Pods-GoogleAnalytics-iOS-SDK" -l"Pods-Intercom" -force_load $(PODS_ROOT)/Intercom/Intercom/libIntercom.a'
     end
 
+    it 'keeps the -filelist argument together with its path' do
+      config = Xcodeproj::Config.new('OTHER_LDFLAGS' => '$(inherited) -ObjC -filelist "$(PODS_ROOT)/my files.list" -l"b"')
+      config.to_hash['OTHER_LDFLAGS'].should == '$(inherited) -ObjC -filelist "$(PODS_ROOT)/my files.list" -l"b"'
+      Xcodeproj::Config.new(config.to_hash).should == config
+    end
+
+    it 'keeps the quotes of flags that contain spaces' do
+      flags = '"-L$(SRCROOT)/my libs" -ObjC -force_load "my libs/a.a"'
+      config = Xcodeproj::Config.new('OTHER_LDFLAGS' => flags)
+      config.to_hash['OTHER_LDFLAGS'].should == '"-L$(SRCROOT)/my libs" -ObjC -force_load "my libs/a.a"'
+      Xcodeproj::Config.new(config.to_hash).should == config
+    end
+
     it 'processes include statements if initialized with filepath' do
       xcconfig_file = File.new(@config_with_include_fixture)
       xcconfig = Xcodeproj::Config.new(xcconfig_file)
