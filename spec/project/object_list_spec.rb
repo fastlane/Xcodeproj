@@ -26,6 +26,14 @@ module ProjectSpecs
         f.referrers.should.include?(@project.main_group)
       end
 
+      it 'only deletes the given object when another one has the same contents' do
+        first = @project.new_file('Same.m')
+        second = @project.new_file('Same.m')
+        @list.delete(second).should.equal?(second)
+        @list.count { |object| object.equal?(first) }.should == 1
+        @list.count { |object| object.equal?(second) }.should == 0
+      end
+
       it 'can insert an object at the given index' do
         f = @project.new(PBXFileReference)
         f.referrers.count.should == 0

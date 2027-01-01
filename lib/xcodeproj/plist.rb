@@ -16,11 +16,13 @@ module Xcodeproj
       unless File.exist?(path)
         raise Informative, "The plist file at path `#{path}` doesn't exist."
       end
-      contents = File.read(path)
-      if file_in_conflict?(contents)
+      contents = File.read(path, :encoding => 'UTF-8')
+      # Before any regex: binary plists are often not valid UTF-8, and matching one raises ArgumentError (Nanaimo#63).
+      binary = contents.start_with?('bplist')
+      if !binary && file_in_conflict?(contents)
         raise Informative, "The file `#{path}` is in a merge conflict."
       end
-      case Nanaimo::Reader.plist_type(contents)
+      case binary ? :binary : Nanaimo::Reader.plist_type(contents)
       when :xml, :binary
         CFPropertyList.native_types(CFPropertyList::List.new(:data => contents).value)
       else
@@ -51,10 +53,24 @@ module Xcodeproj
       raise IOError, 'Empty path.' if path.empty?
 
       File.open(path, 'w') do |f|
-        plist = Nanaimo::Plist.new(hash, :xml)
+        plist = Nanaimo::Plist.new(wrap_data(hash), :xml)
         Nanaimo::Writer::XMLWriter.new(plist, :pretty => true, :output => f, :strict => false).write
       end
     end
+
+    # @return [Object] The object, with each `CFPropertyList::Blob` (how
+    #         `read_from_path` returns data) wrapped so Nanaimo writes it as
+    #         data rather than as a string.
+    #
+    def self.wrap_data(object)
+      case object
+      when CFPropertyList::Blob then Nanaimo::Data.new(object, nil)
+      when ::Hash then object.each_with_object({}) { |(key, value), hash| hash[key] = wrap_data(value) }
+      when ::Array then object.map { |value| wrap_data(value) }
+      else object
+      end
+    end
+    private_class_method :wrap_data
 
     # The known modules that can serialize plists.
     #

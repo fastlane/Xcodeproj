@@ -1,3 +1,5 @@
+require 'xcodeproj/project/pretty_print'
+
 module Xcodeproj
   class Project
     # This is the namespace in which all the classes that wrap the objects in
@@ -32,6 +34,8 @@ module Xcodeproj
       # clients.
       #
       class AbstractObject
+        include PrettyPrint
+
         # @!group AbstractObject
 
         # @return [String] the ISA of the class.
@@ -280,7 +284,9 @@ module Xcodeproj
           object_plist.delete('isa')
 
           simple_attributes.each do |attrb|
-            attrb.set_value(self, object_plist[attrb.plist_name])
+            value = object_plist[attrb.plist_name]
+            value = value.to_s if value.is_a?(Integer) # XML projects can contain integers
+            attrb.set_value(self, value)
             object_plist.delete(attrb.plist_name)
           end
 
@@ -465,7 +471,7 @@ module Xcodeproj
         # @return [Hash{String => Hash}] A hash suitable to display the object
         #         to the user.
         #
-        def pretty_print
+        def pretty_print_value
           if to_many_attributes.count == 1
             children = to_many_attributes.first.get_value(self)
             { display_name => children.map(&:pretty_print) }
@@ -473,6 +479,7 @@ module Xcodeproj
             display_name
           end
         end
+        private :pretty_print_value
 
         #---------------------------------------------------------------------#
 

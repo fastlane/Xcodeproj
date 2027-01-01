@@ -42,6 +42,7 @@ module Xcodeproj
   #
   class Project
     include Object
+    include PrettyPrint
 
     # @return [Pathname] the path of the project.
     #
@@ -81,9 +82,10 @@ module Xcodeproj
       unless skip_initialization
         initialize_from_scratch
         @object_version = object_version.to_s
-        unless Constants::COMPATIBILITY_VERSION_BY_OBJECT_VERSION.key?(object_version)
-          raise ArgumentError, "[Xcodeproj] Unable to find compatibility version string for object version `#{object_version}`."
+        unless object_version.is_a?(Integer)
+          raise ArgumentError, "[Xcodeproj] The object version must be an integer, got `#{object_version.inspect}`."
         end
+        # Left out of the project when the object version is newer than the ones we know
         root_object.compatibility_version = Constants::COMPATIBILITY_VERSION_BY_OBJECT_VERSION[object_version]
       end
     end
@@ -227,9 +229,6 @@ module Xcodeproj
       if object_version.to_i > Constants::LAST_KNOWN_OBJECT_VERSION
         UI.warn "[Xcodeproj] Xcode project version (#{object_version.to_i}) is higher than the latest supported by xcodeproj (#{Constants::LAST_KNOWN_OBJECT_VERSION})."
       end
-
-      # Projects can have product_ref_groups that are not listed in the main_groups["Products"]
-      root_object.product_ref_group ||= root_object.main_group['Products'] || root_object.main_group.new_group('Products')
     end
 
     public
@@ -332,7 +331,7 @@ module Xcodeproj
     # @return [Hash{String => Hash}] A hash suitable to display the project
     #         to the user.
     #
-    def pretty_print
+    def pretty_print_value
       build_configurations = root_object.build_configuration_list.build_configurations
       {
         'File References' => root_object.main_group.pretty_print.values.first,
@@ -340,6 +339,7 @@ module Xcodeproj
         'Build Configurations' => build_configurations.sort_by(&:name).map(&:pretty_print),
       }
     end
+    private :pretty_print_value
 
     # Serializes the project in the xcodeproj format using the path provided
     # during initialization or the given path (`xcodeproj` file). If a path is
@@ -612,9 +612,12 @@ module Xcodeproj
     end
 
     # @return [PBXGroup] The group which holds the product file references.
+    #         A project opened without one gets the `Products` group, created
+    #         if necessary, on first use, so that saving a project that does
+    #         not use it leaves it as it was.
     #
     def products_group
-      root_object.product_ref_group
+      root_object.product_ref_group ||= root_object.main_group['Products'] || root_object.main_group.new_group('Products')
     end
 
     # @return [ObjectList<PBXFileReference>] A list of the product file
@@ -698,7 +701,7 @@ module Xcodeproj
     #         the name of the target product.
     #
     # @param  [Symbol] platform
-    #         the platform of the target. Can be `:ios` or `:osx`.
+    #         the platform of the target. Can be `:ios`, `:osx`, `:tvos`, `:visionos`, or `:watchos`.
     #
     # @param  [String] deployment_target
     #         the deployment target for the platform.
@@ -729,7 +732,7 @@ module Xcodeproj
     #         the name of the resources bundle.
     #
     # @param  [Symbol] platform
-    #         the platform of the resources bundle. Can be `:ios` or `:osx`.
+    #         the platform of the resources bundle. Can be `:ios`, `:osx`, `:tvos`, `:visionos`, or `:watchos`.
     #
     # @return [PBXNativeTarget] the target.
     #
@@ -755,7 +758,7 @@ module Xcodeproj
     #         targets, which should be added as dependencies.
     #
     # @param  [Symbol] platform
-    #         the platform of the aggregate target. Can be `:ios` or `:osx`.
+    #         the platform of the aggregate target. Can be `:ios`, `:osx`, `:tvos`, `:visionos`, or `:watchos`.
     #
     # @param  [String] deployment_target
     #         the deployment target for the platform.

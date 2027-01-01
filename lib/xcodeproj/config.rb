@@ -121,7 +121,7 @@ module Xcodeproj
     #
     def to_hash(prefix = nil)
       list = []
-      list += other_linker_flags[:simple].to_a.sort
+      list += other_linker_flags[:simple].to_a.sort.map { |l| l =~ /\A-filelist |\A\S*\z/ ? l : %("#{l}") }
       modifiers = {
         :frameworks => '-framework ',
         :weak_frameworks => '-weak_framework ',
@@ -133,7 +133,7 @@ module Xcodeproj
         modifier = modifiers[key]
         sorted = other_linker_flags[key].to_a.sort
         if key == :force_load
-          list += sorted.map { |l| %(#{modifier} #{l}) }
+          list += sorted.map { |l| l =~ /\s/ ? %(#{modifier} "#{l}") : %(#{modifier} #{l}) }
         else
           list += sorted.map { |l| %(#{modifier}"#{l}") }
         end
@@ -145,8 +145,11 @@ module Xcodeproj
 
       result = @includes.map do |incl|
         path = File.expand_path(incl, @filepath.dirname)
-        if File.readable? path
-          Xcodeproj::Config.new(path).to_hash
+        chain = include_chain + [canonical_path(@filepath)]
+        if File.readable?(path) && !chain.include?(canonical_path(path))
+          config = Xcodeproj::Config.new(path)
+          config.include_chain = chain
+          config.to_hash
         else
           {}
         end
@@ -251,9 +254,27 @@ module Xcodeproj
 
     #-------------------------------------------------------------------------#
 
+    protected
+
+    # @return [Array<String>] The canonical paths of the files that include
+    #         this one, used to skip include cycles.
+    #
+    attr_writer :include_chain
+
+    def include_chain
+      @include_chain || []
+    end
+
     private
 
     # @!group Private Helpers
+
+    # @return [String] The path with symlinks resolved, or only expanded when
+    #         the file does not exist (a Config can be built from a stub).
+    #
+    def canonical_path(path)
+      File.exist?(path) ? File.realpath(path) : File.expand_path(path)
+    end
 
     # Returns a hash from the given argument reading it from disk if necessary.
     #
@@ -266,10 +287,10 @@ module Xcodeproj
       return argument if argument.is_a?(Hash)
       if argument.respond_to? :read
         @filepath = Pathname.new(argument.to_path)
-        hash_from_file_content(argument.read)
+        hash_from_file_content(argument.is_a?(Pathname) ? argument.read(:encoding => 'UTF-8') : argument.read)
       elsif File.readable?(argument.to_s)
         @filepath = Pathname.new(argument.to_s)
-        hash_from_file_content(File.read(argument))
+        hash_from_file_content(File.read(argument, :encoding => 'UTF-8'))
       else
         argument
       end

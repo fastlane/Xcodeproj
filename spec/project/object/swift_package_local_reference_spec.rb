@@ -15,9 +15,9 @@ module ProjectSpecs
       @proxy.display_name.should == '../path'
     end
 
-    it 'returns the ascii plist annotation with the last component of path' do
+    it 'returns the ascii plist annotation with the whole path, as Xcode does' do
       @proxy.relative_path = '../path'
-      @proxy.ascii_plist_annotation.should == ' XCLocalSwiftPackageReference "path" '
+      @proxy.ascii_plist_annotation.should == ' XCLocalSwiftPackageReference "../path" '
     end
 
     it 'supports serializing traits' do

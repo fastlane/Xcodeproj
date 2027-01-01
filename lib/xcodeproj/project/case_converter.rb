@@ -21,6 +21,8 @@ module Xcodeproj
           case name
           when :remote_global_id_string
             'remoteGlobalIDString'
+          when :product_settings_xml
+            'productSettingsXML'
           else
             if type == :lower
               cache = plist_cache[:lower] ||= {}

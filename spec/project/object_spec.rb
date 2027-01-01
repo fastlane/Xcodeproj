@@ -114,6 +114,12 @@ module ProjectSpecs
         @object.name.should == 'MyFile'
       end
 
+      it 'accepts integers from XML projects' do
+        phase = PBXCopyFilesBuildPhase.new(@project, 'uuid')
+        phase.configure_with_plist('uuid' => { 'isa' => 'PBXCopyFilesBuildPhase', 'dstSubfolderSpec' => 10 })
+        phase.dst_subfolder_spec.should == '10'
+      end
+
       it 'initializes any referenced object from a plist' do
         uuid_file  = 'file_uuid'
         uuid_group = 'group_uuid'

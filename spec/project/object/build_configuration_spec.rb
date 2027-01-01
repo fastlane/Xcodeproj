@@ -123,6 +123,26 @@ module ProjectSpecs
           @configuration.resolve_build_setting('mutually_recursive').should.nil?
         end
       end
+
+      it 'reads the xcconfig file from a synchronized folder' do
+        project = Xcodeproj::Project.new(SpecHelper.temporary_directory + 'Project.xcodeproj')
+        folder = project.new(PBXFileSystemSynchronizedRootGroup)
+        folder.path = 'Configuration'
+        project.main_group.new_group('App', 'App').children << folder
+        file = SpecHelper.temporary_directory + 'App/Configuration/Shared/App.xcconfig'
+        file.dirname.mkpath
+        file.write('FROM_XCCONFIG = yes')
+
+        configuration = project.build_configurations.first
+        configuration.base_configuration_reference_anchor = folder
+        configuration.base_configuration_reference_relative_path = 'Shared/App.xcconfig'
+        configuration.resolve_build_setting('FROM_XCCONFIG').should == 'yes'
+      end
+
+      it 'ignores a synchronized folder without the path of the xcconfig file' do
+        @configuration.base_configuration_reference_anchor = @project.new(PBXFileSystemSynchronizedRootGroup)
+        @configuration.resolve_build_setting('FROM_XCCONFIG').should.be.nil
+      end
     end
 
     #-------------------------------------------------------------------------#

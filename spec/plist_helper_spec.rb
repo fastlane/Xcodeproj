@@ -122,6 +122,28 @@ EOS
         Plist.read_from_path(@plist).should == { 'uhoh' => Time.parse('2004-03-03T01:02:03Z') }
       end
 
+      it 'reads a binary plist file that is not valid UTF-8' do
+        hash = { 'CFBundleName' => 'Café', 'CFBundleShortVersionString' => '1.0' }
+        list = CFPropertyList::List.new
+        list.value = CFPropertyList.guess(hash)
+        list.save(@plist.to_s, CFPropertyList::List::FORMAT_BINARY)
+        @plist.read.should.not.be.valid_encoding
+        Plist.read_from_path(@plist).should == hash
+      end
+
+      it 'reads UTF-8 whatever the locale' do
+        external = Encoding.default_external
+        begin
+          [Encoding::US_ASCII, Encoding::ISO_8859_1].each do |encoding|
+            Encoding.default_external = encoding
+            File.binwrite(@plist, '{ name = "Café"; }')
+            Plist.read_from_path(@plist).should == { 'name' => 'Café' }
+          end
+        ensure
+          Encoding.default_external = external
+        end
+      end
+
       it 'serializes dictionaries in order' do
         Plist.write_to_path({ 'z' => 'z', 'a' => 'a' }, @plist)
         expected = <<-EOS
@@ -137,6 +159,31 @@ EOS
 </plist>
 EOS
         @plist.read.should == expected
+      end
+
+      it 'writes back data values it read as data' do
+        xml = <<-EOS
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+\t<key>array</key>
+\t<array>
+\t\t<data>aGVsbG8=</data>
+\t</array>
+\t<key>bytes</key>
+\t<data>AAEC/w==</data>
+\t<key>dict</key>
+\t<dict>
+\t\t<key>text</key>
+\t\t<data>aGVsbG8=</data>
+\t</dict>
+</dict>
+</plist>
+EOS
+        @plist.write(xml)
+        Plist.write_to_path(Plist.read_from_path(@plist), @plist)
+        @plist.read.should == xml
       end
 
       it 'supports multi-line strings' do

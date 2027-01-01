@@ -361,12 +361,23 @@ module Xcodeproj
         output << "\n"
         node.children.each do |child|
           next if child.is_a?(REXML::Text) && child.to_s.strip.length == 0
+          next if crashes_xcode?(child)
+
           write(child, output)
           output << "\n"
         end
         @level -= @indentation
         output << ' ' * @level
         output << "</#{node.expanded_name}>"
+      end
+
+      private
+
+      # Xcode crashes when it opens a scheme with one of these elements and no target in it.
+      #
+      def crashes_xcode?(node)
+        node.is_a?(REXML::Element) && %w(TestableReference BuildableProductRunnable).include?(node.name) &&
+          node.elements['BuildableReference'].nil?
       end
     end
 

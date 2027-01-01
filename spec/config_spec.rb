@@ -251,6 +251,21 @@ Y = 123
       }
     end
 
+    it 'reads UTF-8 whatever the locale' do
+      path = temporary_directory + 'utf8.xcconfig'
+      external = Encoding.default_external
+      begin
+        [Encoding::US_ASCII, Encoding::ISO_8859_1].each do |encoding|
+          Encoding.default_external = encoding
+          File.binwrite(path, "PRODUCT_NAME = Café\n")
+          Xcodeproj::Config.new(path).to_hash.should == { 'PRODUCT_NAME' => 'Café' }
+          Xcodeproj::Config.new(path.to_s).to_hash.should == { 'PRODUCT_NAME' => 'Café' }
+        end
+      ensure
+        Encoding.default_external = external
+      end
+    end
+
     it 'can be created from file with comments inside' do
       config = Xcodeproj::Config.new(fixture_path('with-comments.xcconfig'))
       config.to_hash.should == { 'Key' => 'Value' }
@@ -336,6 +351,19 @@ Y = 123
       config.to_hash['OTHER_LDFLAGS'].should == '-ObjC -l"Pods-GoogleAnalytics-iOS-SDK" -l"Pods-Intercom" -force_load $(PODS_ROOT)/Intercom/Intercom/libIntercom.a'
     end
 
+    it 'keeps the -filelist argument together with its path' do
+      config = Xcodeproj::Config.new('OTHER_LDFLAGS' => '$(inherited) -ObjC -filelist "$(PODS_ROOT)/my files.list" -l"b"')
+      config.to_hash['OTHER_LDFLAGS'].should == '$(inherited) -ObjC -filelist "$(PODS_ROOT)/my files.list" -l"b"'
+      Xcodeproj::Config.new(config.to_hash).should == config
+    end
+
+    it 'keeps the quotes of flags that contain spaces' do
+      flags = '"-L$(SRCROOT)/my libs" -ObjC -force_load "my libs/a.a"'
+      config = Xcodeproj::Config.new('OTHER_LDFLAGS' => flags)
+      config.to_hash['OTHER_LDFLAGS'].should == '"-L$(SRCROOT)/my libs" -ObjC -force_load "my libs/a.a"'
+      Xcodeproj::Config.new(config.to_hash).should == config
+    end
+
     it 'processes include statements if initialized with filepath' do
       xcconfig_file = File.new(@config_with_include_fixture)
       xcconfig = Xcodeproj::Config.new(xcconfig_file)
@@ -346,6 +374,35 @@ Y = 123
         'A_BUILD_SETTING' => 'OVERRIDE',
         'ANOTHER_BUILD_SETTING' => 'SHOULD_PRECEDE',
       }
+    end
+
+    it 'skips a file that includes itself' do
+      xcconfig = Xcodeproj::Config.new(fixture_path('include-cycle-self.xcconfig'))
+      xcconfig.to_hash.should == { 'SELF_SETTING' => 'YES' }
+    end
+
+    it 'skips include cycles across files' do
+      xcconfig = Xcodeproj::Config.new(fixture_path('include-cycle-a.xcconfig'))
+      xcconfig.to_hash.should == { 'A_SETTING' => 'YES', 'B_SETTING' => 'YES' }
+    end
+
+    it 'skips a file that includes a symlink to itself without reading it again' do
+      (temporary_directory + 'self.xcconfig').write(%(#include "self_link.xcconfig"\nSELF_SETTING = YES\n))
+      File.symlink('self.xcconfig', temporary_directory + 'self_link.xcconfig')
+      xcconfig = Xcodeproj::Config.new(temporary_directory + 'self.xcconfig')
+      Xcodeproj::Config.expects(:new).never
+      xcconfig.to_hash.should == { 'SELF_SETTING' => 'YES' }
+    end
+
+    it 'processes the includes of a file that is not on disk' do
+      content = %(#include "include-diamond-base.xcconfig"\nA = 1\n)
+      file = stub(:read => content, :to_path => fixture_path('Missing.xcconfig').to_s)
+      Xcodeproj::Config.new(file).to_hash.should == { 'SHARED_SETTING' => 'BASE', 'A' => '1' }
+    end
+
+    it 'still processes a file included by two different includes' do
+      xcconfig = Xcodeproj::Config.new(fixture_path('include-diamond.xcconfig'))
+      xcconfig.to_hash.should == { 'SHARED_SETTING' => 'BASE' }
     end
 
     it 'allows using ${inherited} when there are multiple instances of a key in the file' do

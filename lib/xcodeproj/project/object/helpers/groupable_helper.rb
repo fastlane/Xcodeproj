@@ -11,6 +11,11 @@ module Xcodeproj
           #
           def parent(object)
             referrers = object.referrers.uniq
+            # Xcode moves a file that is in no group to a group without a path in the main group
+            if referrers.any? && referrers.all? { |referrer| referrer.is_a?(PBXBuildFile) }
+              return object.project.main_group
+            end
+
             if referrers.count > 1
               referrers = referrers.grep(PBXGroup)
             end
