@@ -200,7 +200,7 @@ module ProjectSpecs
         @path = @dir + '8.0-format.xcodeproj'
         contents = File.read(@path + 'project.pbxproj').sub!(/classes\s*=\s*{\s*}\s*;/m, '')
         raise 'sub failed' unless contents
-        File.expects(:read).with(@path.join('project.pbxproj').to_s).returns(contents)
+        File.expects(:read).with(@path.join('project.pbxproj').to_s, :encoding => 'UTF-8').returns(contents)
         @project = Xcodeproj::Project.open(@path)
         @project.classes.should == {}
       end
@@ -493,6 +493,15 @@ module ProjectSpecs
       it 'does not have duplicate UUIDS' do
         @project.predictabilize_uuids
         @project.uuids.size.should == @project.uuids.uniq.size
+      end
+
+      it 'keeps files with the same name in different folders' do
+        target = @project.new_target(:framework, 'Framework', :osx)
+        files = %w(A B).map { |folder| @project.new_group(folder, folder).new_file('Same.m') }
+        target.add_file_references(files)
+        @project.predictabilize_uuids
+        build_files = @project.objects.grep(Xcodeproj::Project::Object::PBXBuildFile)
+        (files.map(&:uuid) - build_files.map { |build_file| build_file.file_ref.uuid }).should == []
       end
 
       describe 'two projects created with the same steps' do

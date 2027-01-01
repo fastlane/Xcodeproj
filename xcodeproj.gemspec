@@ -6,7 +6,7 @@ Gem::Specification.new do |s|
   s.version  = Xcodeproj::VERSION
   s.license  = 'MIT'
   s.email    = 'eloy.de.enige@gmail.com'
-  s.homepage = 'https://github.com/cocoapods/xcodeproj'
+  s.homepage = 'https://github.com/fastlane/xcodeproj'
   s.authors  = ['Eloy Duran']
 
   s.summary     = 'Create and modify Xcode projects from Ruby.'
@@ -25,8 +25,8 @@ Gem::Specification.new do |s|
   s.add_runtime_dependency 'CFPropertyList', '>= 2.3.3', '< 4.0'
   s.add_runtime_dependency 'claide',         '>= 1.0.2', '< 2.0'
   s.add_runtime_dependency 'colored2',       '>= 3.1', '< 5'
-  s.add_runtime_dependency 'nanaimo',        '~> 0.4.0'
-  s.add_runtime_dependency 'rexml',          '>= 3.3.6', '< 4.0'
+  s.add_runtime_dependency 'nanaimo',        '~> 0.5.0'
+  s.add_runtime_dependency 'rexml',          '>= 3.4.2', '< 4.0'
   s.add_runtime_dependency 'nkf' # required for older CFPropertyList versions on Ruby 3.4
   s.add_runtime_dependency 'base64' # required for older CFPropertyList versions on Ruby 3.4
 

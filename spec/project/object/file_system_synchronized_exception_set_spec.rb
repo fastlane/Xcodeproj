@@ -6,6 +6,37 @@ module ProjectSpecs
       @exception_set = @project.new(PBXFileSystemSynchronizedBuildFileExceptionSet)
     end
 
+    describe 'with the target that uses its group' do
+      before do
+        @target = @project.new_target(:application, 'App', :ios)
+        group = @project.new(PBXFileSystemSynchronizedRootGroup)
+        group.path = 'App'
+        @project.main_group << group
+        @target.file_system_synchronized_groups << group
+        group.exceptions << @exception_set
+        @exception_set.target = @target
+        @exception_set.membership_exceptions = ['Info.plist']
+      end
+
+      it 'can be converted to a tree hash' do
+        group = @project.to_tree_hash['rootObject']['targets'].first['fileSystemSynchronizedGroups'].first
+        group['exceptions'].should == [{
+          'displayName' => 'Exceptions for "App" folder in "App" target',
+          'isa' => 'PBXFileSystemSynchronizedBuildFileExceptionSet',
+          'membershipExceptions' => ['Info.plist'],
+        }]
+      end
+
+      it 'can be sorted and get predictable UUIDs' do
+        @project.sort
+        @project.predictabilize_uuids
+        uuids = @project.objects.map(&:uuid)
+        @project.predictabilize_uuids
+        @project.objects.map(&:uuid).should == uuids
+        @exception_set.target.should == @target
+      end
+    end
+
     it 'supports serializing asset tags by relative path' do
       @exception_set.asset_tags_by_relative_path = {
         'Demo Content.localized' => ['featured-videos'],

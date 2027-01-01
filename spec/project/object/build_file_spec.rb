@@ -54,6 +54,20 @@ module ProjectSpecs
           'Class.m' => { 'COMPILER_FLAGS' => '-Wno-format' },
         }
       end
+
+      it 'can be saved when two build phases share it' do
+        target = @project.new_target(:framework, 'App', :osx)
+        build_file = target.headers_build_phase.add_file_reference(@project.new_file('App.h'))
+        copy_phase = target.new_copy_files_build_phase('Copy')
+        copy_phase.files << build_file
+        path = SpecHelper.temporary_directory + 'SharedBuildFile.xcodeproj'
+        @project.save(path)
+
+        target = Xcodeproj::Project.open(path).targets.first
+        target.headers_build_phase.files.map(&:uuid).should == [build_file.uuid]
+        target.copy_files_build_phases.first.files.map(&:uuid).should == [build_file.uuid]
+        build_file.ascii_plist_annotation.should == ' App.h in Headers '
+      end
     end
 
     #-------------------------------------------------------------------------#

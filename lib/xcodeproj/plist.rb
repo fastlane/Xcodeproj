@@ -16,7 +16,7 @@ module Xcodeproj
       unless File.exist?(path)
         raise Informative, "The plist file at path `#{path}` doesn't exist."
       end
-      contents = File.read(path)
+      contents = File.read(path, :encoding => 'UTF-8')
       if file_in_conflict?(contents)
         raise Informative, "The file `#{path}` is in a merge conflict."
       end

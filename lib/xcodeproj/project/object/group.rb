@@ -414,7 +414,9 @@ module Xcodeproj
         end
 
         def ascii_plist_annotation
-          super unless self.equal?(project.main_group)
+          return super unless self.equal?(project.main_group)
+
+          " #{name || path} " if name || path
         end
 
         # Sorts the to many attributes of the object according to the display

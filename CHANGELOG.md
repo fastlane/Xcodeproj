@@ -1,6 +1,16 @@
 # Xcodeproj Changelog
 
-## Master
+After 1.29.0, `rake version_bump` writes the entries from the pull request titles.
+
+
+## 1.29.1 (2026-12-31)
+
+* Open projects with non-ASCII characters whatever the locale ([#1081](https://github.com/fastlane/Xcodeproj/pull/1081)) via Jerome Lacoste ([@lacostej](https://github.com/lacostej))
+* Read xcconfig files with non-ASCII characters whatever the locale ([#1082](https://github.com/fastlane/Xcodeproj/pull/1082)) via Jerome Lacoste ([@lacostej](https://github.com/lacostej))
+* Write the release notes from pull request titles ([#1086](https://github.com/fastlane/Xcodeproj/pull/1086)) via Jerome Lacoste ([@lacostej](https://github.com/lacostej))
+
+
+## 1.29.0 (2026-12-30)
 
 ##### Enhancements
 
@@ -8,11 +18,19 @@
   [Jerome Lacoste](https://github.com/lacostej)
   [#1054](https://github.com/CocoaPods/Xcodeproj/issues/1054)
 
+* Run the specs on Ruby 4.0 and 4.1 in CI. The development Gemfile moves to rake 13 and drops the
+  unused CodeClimate reporter, which needed `ostruct` and `logger`, and the spec task no longer nests
+  `bundle exec`.  
+  [Jerome Lacoste](https://github.com/lacostej)
+
 ##### Bug Fixes
 
 * Update minimum required Ruby from 2.6 to 2.7.  
   [Connor Tumbleson](https://github.com/iBotPeaches)
   [#1053](https://github.com/CocoaPods/Xcodeproj/pull/1053)
+
+* Require rexml 3.4.2 or later.  
+  [Jerome Lacoste](https://github.com/lacostej)
 
 
 ## 1.28.1 (2026-07-06)
