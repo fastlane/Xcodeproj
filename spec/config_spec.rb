@@ -364,6 +364,19 @@ Y = 123
       Xcodeproj::Config.new(config.to_hash).should == config
     end
 
+    it 'applies an include at its place in the file' do
+      (temporary_directory + 'included.xcconfig').write("A = included\nB = $(inherited) included\n")
+      {
+        "A = 1\nB = 1\n#include \"included.xcconfig\"\n" => { 'A' => 'included', 'B' => '1 included' },
+        "#include \"included.xcconfig\"\nA = 1\nB = 1\n" => { 'A' => '1', 'B' => '1' },
+        "A = 1\n#include \"included.xcconfig\"\nA = $(inherited) 2\n" => { 'A' => 'included 2', 'B' => '$(inherited) included' },
+      }.each do |content, expected|
+        file = temporary_directory + 'main.xcconfig'
+        file.write(content)
+        Xcodeproj::Config.new(file).to_hash.should == expected
+      end
+    end
+
     it 'processes include statements if initialized with filepath' do
       xcconfig_file = File.new(@config_with_include_fixture)
       xcconfig = Xcodeproj::Config.new(xcconfig_file)

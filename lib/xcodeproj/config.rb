@@ -55,7 +55,12 @@ module Xcodeproj
     # @param  [Hash, File, String] xcconfig_hash_or_file
     #         The initial data.
     #
-    def initialize(xcconfig_hash_or_file = {})
+    # @param  [Array<String>] include_chain
+    #         The canonical paths of the files that include this one, used to
+    #         skip include cycles.
+    #
+    def initialize(xcconfig_hash_or_file = {}, include_chain = [])
+      @include_chain = include_chain
       @attributes = {}
       @includes = []
       @other_linker_flags = {}
@@ -143,17 +148,9 @@ module Xcodeproj
       result['OTHER_LDFLAGS'] = list.join(' ') unless list.empty?
       result.reject! { |_, v| INHERITED.any? { |i| i == v.to_s.strip } }
 
-      result = @includes.map do |incl|
-        path = File.expand_path(incl, @filepath.dirname)
-        chain = include_chain + [canonical_path(@filepath)]
-        if File.readable?(path) && !chain.include?(canonical_path(path))
-          config = Xcodeproj::Config.new(path)
-          config.include_chain = chain
-          config.to_hash
-        else
-          {}
-        end
-      end.inject(&:merge).merge(result) unless @filepath.nil? || @includes.empty?
+      result = (@includes.map { |incl| included_settings(incl) } << result).inject do |included, settings|
+        included.merge(settings) { |_, inherited, value| value.gsub(INHERITED_REGEXP) { inherited } }
+      end
 
       if prefix
         Hash[result.map { |k, v| [prefix + k, v] }]
@@ -254,17 +251,6 @@ module Xcodeproj
 
     #-------------------------------------------------------------------------#
 
-    protected
-
-    # @return [Array<String>] The canonical paths of the files that include
-    #         this one, used to skip include cycles.
-    #
-    attr_writer :include_chain
-
-    def include_chain
-      @include_chain || []
-    end
-
     private
 
     # @!group Private Helpers
@@ -309,6 +295,11 @@ module Xcodeproj
         uncommented_line = strip_comment(line)
         if include = extract_include(uncommented_line)
           @includes.push normalized_xcconfig_path(include)
+          # An include overrides the settings above it
+          included_settings(@includes.last).each do |key, value|
+            next unless previous = hash.delete(key)
+            hash[key] = value.gsub(INHERITED_REGEXP) { previous } if value =~ INHERITED_REGEXP
+          end
         else
           key, value = extract_key_value(uncommented_line)
           next unless key
@@ -317,6 +308,21 @@ module Xcodeproj
         end
       end
       hash
+    end
+
+    # @param  [String] path
+    #         The path of an included file, relative to this file.
+    #
+    # @return [Hash] the settings of the included file, empty if it can't be
+    #         read or if it includes this file.
+    #
+    def included_settings(path)
+      return {} unless @filepath
+      path = File.expand_path(path, @filepath.dirname)
+      chain = @include_chain + [canonical_path(@filepath)]
+      return {} if !File.readable?(path) || chain.include?(canonical_path(path))
+      @included_settings ||= {}
+      @included_settings[path] ||= Xcodeproj::Config.new(path, chain).to_hash
     end
 
     # Merges the given attributes hash while ensuring values are not duplicated.
