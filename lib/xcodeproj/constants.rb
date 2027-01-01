@@ -123,6 +123,7 @@ module Xcodeproj
       'xcassets'     => 'folder.assetcatalog',
       'xcconfig'     => 'text.xcconfig',
       'xcdatamodel'  => 'wrapper.xcdatamodel',
+      'xcframework'  => 'wrapper.xcframework',
       'xcodeproj'    => 'wrapper.pb-project',
       'xctest'       => 'wrapper.cfbundle',
       'xib'          => 'file.xib',
