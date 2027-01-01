@@ -78,7 +78,7 @@ module Xcodeproj
           phase = referrers.first || GroupableHelper.parent(self)
           reference = product_ref || file_ref
           annotation = reference.ascii_plist_annotation if reference
-          name = annotation ? annotation.strip : display_name
+          name = annotation ? annotation.strip : '(null)'
           " #{name} in #{phase.display_name} "
         end
 

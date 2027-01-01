@@ -54,6 +54,11 @@ module ProjectSpecs
         build_file.display_name.should == 'Class.m'
       end
 
+      it 'is annotated with (null) as in Xcode if no file reference is associated' do
+        @project.new_target(:framework, 'Framework', :osx).headers_build_phase.files << @build_file
+        @build_file.ascii_plist_annotation.should == ' (null) in Headers '
+      end
+
       it 'returns the pretty print representation' do
         @build_file.file_ref = @project.new_file('Class.m')
         @build_file.settings = {}
