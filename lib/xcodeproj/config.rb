@@ -121,7 +121,7 @@ module Xcodeproj
     #
     def to_hash(prefix = nil)
       list = []
-      list += other_linker_flags[:simple].to_a.sort
+      list += other_linker_flags[:simple].to_a.sort.map { |l| l =~ /\A-filelist |\A\S*\z/ ? l : %("#{l}") }
       modifiers = {
         :frameworks => '-framework ',
         :weak_frameworks => '-weak_framework ',
@@ -133,7 +133,7 @@ module Xcodeproj
         modifier = modifiers[key]
         sorted = other_linker_flags[key].to_a.sort
         if key == :force_load
-          list += sorted.map { |l| %(#{modifier} #{l}) }
+          list += sorted.map { |l| l =~ /\s/ ? %(#{modifier} "#{l}") : %(#{modifier} #{l}) }
         else
           list += sorted.map { |l| %(#{modifier}"#{l}") }
         end

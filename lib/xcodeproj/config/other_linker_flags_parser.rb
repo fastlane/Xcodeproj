@@ -37,8 +37,14 @@ module Xcodeproj
             key = :arg_files
           when '-force_load'
             key = :force_load
+          when '-filelist'
+            key = :file_list
           else
-            if key
+            if key == :file_list
+              # One entry, so that sorting the flags doesn't separate them
+              result[:simple] << (token =~ /\s/ ? %(-filelist "#{token}") : "-filelist #{token}")
+              key = nil
+            elsif key
               result[key] << token
               key = nil
             else
