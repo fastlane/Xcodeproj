@@ -152,6 +152,31 @@ EOS
         @plist.read.should == expected
       end
 
+      it 'writes back data values it read as data' do
+        xml = <<-EOS
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+\t<key>array</key>
+\t<array>
+\t\t<data>aGVsbG8=</data>
+\t</array>
+\t<key>bytes</key>
+\t<data>AAEC/w==</data>
+\t<key>dict</key>
+\t<dict>
+\t\t<key>text</key>
+\t\t<data>aGVsbG8=</data>
+\t</dict>
+</dict>
+</plist>
+EOS
+        @plist.write(xml)
+        Plist.write_to_path(Plist.read_from_path(@plist), @plist)
+        @plist.read.should == xml
+      end
+
       it 'supports multi-line strings' do
         expected = <<-EOS
 <?xml version="1.0" encoding="UTF-8"?>
