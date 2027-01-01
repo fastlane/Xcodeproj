@@ -773,6 +773,10 @@ module Xcodeproj
         #
         attribute :build_tool_path, String
 
+        # @return [String] the Info.plist contents of the target, as XML.
+        #
+        attribute :product_settings_xml, String
+
         # @return [PBXBuildRule] the build phases of the target.
         #
         # @note   Apparently only PBXCopyFilesBuildPhase and
