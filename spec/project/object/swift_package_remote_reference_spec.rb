@@ -24,5 +24,12 @@ module ProjectSpecs
       @proxy.repositoryURL = 'github.com/swift/package.git'
       @proxy.ascii_plist_annotation.should == ' XCRemoteSwiftPackageReference "package" '
     end
+
+    it 'removes one extension from the ascii plist annotation, as Xcode does' do
+      @proxy.repositoryURL = 'https://github.com/auth0/JWTDecode.swift'
+      @proxy.ascii_plist_annotation.should == ' XCRemoteSwiftPackageReference "JWTDecode" '
+      @proxy.repositoryURL = 'https://github.com/auth0/JWTDecode.swift.git'
+      @proxy.ascii_plist_annotation.should == ' XCRemoteSwiftPackageReference "JWTDecode.swift" '
+    end
   end
 end
