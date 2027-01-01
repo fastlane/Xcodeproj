@@ -71,6 +71,13 @@ module Xcodeproj
         #
         attribute :wraps_lines, String
 
+        # @return [String] The text encoding of the files in the group.
+        #
+        # @example
+        #   `4`
+        #
+        attribute :file_encoding, String
+
         # @return [String] Comments associated with this group.
         #
         # @note   This is apparently no longer used by Xcode.
