@@ -271,11 +271,11 @@ module Xcodeproj
         #
         def dependency_for_target(target)
           dependencies.find do |dep|
-            if dep.target_proxy.remote?
+            if dep.target_proxy && dep.target_proxy.remote?
               subproject_reference = project.reference_for_path(target.project.path)
               uuid = subproject_reference.uuid if subproject_reference
               dep.target_proxy.remote_global_id_string == target.uuid && dep.target_proxy.container_portal == uuid
-            else
+            elsif dep.target
               dep.target.uuid == target.uuid
             end
           end
