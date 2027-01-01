@@ -364,6 +364,10 @@ After 1.29.0, `rake version_bump` writes the entries from the pull request title
   [nickgravelyn](https://github.com/nickgravelyn)
   [#757](https://github.com/CocoaPods/Xcodeproj/pull/757)
 
+* Include non-shared schemes in `Project.schemes`.  
+  [Serge Lebedev](https://github.com/lebedev)
+  [#680](https://github.com/CocoaPods/Xcodeproj/pull/680)
+
 
 ## 1.16.0 (2020-04-10)
 
