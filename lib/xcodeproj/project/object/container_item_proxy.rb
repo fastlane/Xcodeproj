@@ -98,7 +98,7 @@ module Xcodeproj
               raise "[Xcodeproj] Consistency issue: `#{remote_info}` (#{isa} #{uuid}) belongs to a subproject " \
                 "that is no longer in the project (#{container_portal}). Remove the target dependency or file that uses it."
             end
-            " #{File.basename(container.real_path)} "
+            container.ascii_plist_annotation
           else
             project.root_object.ascii_plist_annotation
           end

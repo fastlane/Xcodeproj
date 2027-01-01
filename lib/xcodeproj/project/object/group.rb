@@ -414,8 +414,6 @@ module Xcodeproj
         end
 
         def ascii_plist_annotation
-          return super unless self.equal?(project.main_group)
-
           " #{name || path} " if name || path
         end
 
