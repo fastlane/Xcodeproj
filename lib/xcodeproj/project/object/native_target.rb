@@ -659,11 +659,10 @@ module Xcodeproj
         # @return [AbstractBuildPhase] the build phase whose class match the given phase_class.
         #
         def find_or_create_build_phase_by_class(phase_class)
-          @phases ||= {}
           unless phase_class < AbstractBuildPhase
             raise ArgumentError, "#{phase_class} must be a subclass of #{AbstractBuildPhase.class}"
           end
-          @phases[phase_class] ||= build_phases.find { |bp| bp.class == phase_class } ||
+          build_phases.find { |bp| bp.class == phase_class } ||
             project.new(phase_class).tap { |bp| build_phases << bp }
         end
 
