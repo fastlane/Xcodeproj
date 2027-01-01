@@ -36,6 +36,13 @@ module ProjectSpecs
       @group.real_path.should == Pathname.new('/project_dir/Classes')
     end
 
+    it 'keeps the file encoding when the project is saved' do
+      @group.file_encoding = '4'
+      path = SpecHelper.temporary_directory + 'FileEncoding.xcodeproj'
+      @project.save(path)
+      Xcodeproj::Project.open(path)['Parent'].file_encoding.should == '4'
+    end
+
     it 'sets the source tree' do
       @group.source_tree = '<group>'
       @group.set_source_tree(:absolute)
