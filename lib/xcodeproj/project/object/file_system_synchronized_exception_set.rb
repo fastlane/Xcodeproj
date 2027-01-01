@@ -26,6 +26,10 @@ module Xcodeproj
         #
         attribute :additional_compiler_flags_by_relative_path, Hash
 
+        # @return [Hash] The files with on demand resource tags.
+        #
+        attribute :asset_tags_by_relative_path, Hash
+
         # @return [Hash] The files with specific attributes.
         #
         attribute :attributes_by_relative_path, Hash
@@ -36,6 +40,28 @@ module Xcodeproj
 
         def display_name
           "Exceptions for \"#{GroupableHelper.parent(self).display_name}\" folder in \"#{target.name}\" target"
+        end
+
+        # @note This override is necessary because the target references the
+        #       group of this exception set.
+        #
+        # @see AbstractObject#to_tree_hash
+        #
+        def to_tree_hash
+          hash = { 'displayName' => display_name, 'isa' => isa }
+          simple_attributes.each do |attrb|
+            value = attrb.get_value(self)
+            hash[attrb.plist_name] = value if value
+          end
+          hash
+        end
+
+        # @note This is a no-op, because the target references the group of
+        #       this exception set.
+        #
+        # @see AbstractObject#sort_recursively
+        #
+        def sort_recursively(_options = nil)
         end
       end
 

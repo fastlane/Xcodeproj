@@ -9,6 +9,18 @@ module ProjectSpecs
 
     #----------------------------------------#
 
+    it 'keeps the name of any build phase when saving' do
+      target = @project.new_target(:framework, 'Framework', :osx)
+      target.source_build_phase.name = 'Build Sources'
+      path = SpecHelper.temporary_directory + 'Project.xcodeproj'
+      @project.save(path)
+      phase = Xcodeproj::Project.open(path).targets.first.source_build_phase
+      phase.name.should == 'Build Sources'
+      phase.display_name.should == 'Build Sources'
+    end
+
+    #----------------------------------------#
+
     describe '#add_file_reference' do
       it 'can add a file reference to its build files' do
         file = @project.new_file('some/file')
@@ -249,6 +261,28 @@ module ProjectSpecs
       @build_phase.show_env_vars_in_log.should == '0'
     end
 
+    it 'accepts a string shell script' do
+      @build_phase.shell_script = "swiftlint\n"
+      @build_phase.shell_script.should == "swiftlint\n"
+    end
+
+    it 'joins a shell script serialized as an array of lines' do
+      @build_phase.shell_script = ['PATH="/opt/homebrew/bin/:${PATH}"', 'swiftlint', '']
+      @build_phase.shell_script.should == "PATH=\"/opt/homebrew/bin/:${PATH}\"\nswiftlint\n"
+    end
+
+    it 'configures the shell script from a plist with an array value' do
+      build_phase = @project.new(PBXShellScriptBuildPhase)
+      plist = {
+        build_phase.uuid => {
+          'isa' => 'PBXShellScriptBuildPhase',
+          'shellScript' => ['swiftlint', '']
+        }
+      }
+      build_phase.configure_with_plist(plist)
+      build_phase.shell_script.should == "swiftlint\n"
+    end
+
     describe '#pretty_print' do
       it 'returns the pretty print representation' do
         @build_phase.pretty_print.should == {
@@ -262,6 +296,33 @@ module ProjectSpecs
           },
         }
       end
+    end
+  end
+
+  describe PBXAppleScriptBuildPhase do
+    it 'is a AbstractBuildPhase' do
+      @project.new(PBXAppleScriptBuildPhase).should.be.kind_of AbstractBuildPhase
+    end
+
+    it 'is read from plist data with its context attributes' do
+      uuid = 'F00BA4F00BA4F00BA4F00BA4'
+      objects_by_uuid_plist = {
+        uuid => {
+          'isa' => 'PBXAppleScriptBuildPhase',
+          'buildActionMask' => '2147483647',
+          'contextName' => 'MyContext',
+          'files' => [],
+          'isSharedContext' => '1',
+          'runOnlyForDeploymentPostprocessing' => '0',
+        },
+      }
+
+      UI.expects(:warn).never
+      build_phase = @project.new_from_plist(uuid, objects_by_uuid_plist)
+
+      build_phase.context_name.should == 'MyContext'
+      build_phase.is_shared_context.should == '1'
+      build_phase.to_hash.should == objects_by_uuid_plist[uuid]
     end
   end
 end

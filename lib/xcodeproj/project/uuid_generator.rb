@@ -61,12 +61,18 @@ module Xcodeproj
       end
 
       def generate_all_paths_by_objects(projects)
-        projects.each { |project| generate_paths(project.root_object, project.path.basename.to_s) }
+        projects.each do |project|
+          @uses_of_path = Hash.new(0)
+          generate_paths(project.root_object, project.path.basename.to_s)
+        end
       end
 
       def generate_paths(object, path = '')
         existing = @paths_by_object[object] || path
         return existing if @paths_by_object.key?(object)
+        # Number the objects that have the path of an earlier one, or they would get its UUID and be lost
+        uses = @uses_of_path[path] += 1
+        path += "/#{uses}" if uses > 1
         @paths_by_object[object] = path.size > existing.size ? path : existing
 
         object.to_one_attributes.each do |attrb|

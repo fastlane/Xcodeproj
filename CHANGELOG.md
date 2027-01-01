@@ -1,6 +1,39 @@
 # Xcodeproj Changelog
 
-## Master
+After 1.29.0, `rake version_bump` writes the entries from the pull request titles.
+
+
+## 1.29.1 (2026-12-31)
+
+* Open projects with non-ASCII characters whatever the locale ([#1081](https://github.com/fastlane/Xcodeproj/pull/1081)) via Jerome Lacoste ([@lacostej](https://github.com/lacostej))
+* Read xcconfig files with non-ASCII characters whatever the locale ([#1082](https://github.com/fastlane/Xcodeproj/pull/1082)) via Jerome Lacoste ([@lacostej](https://github.com/lacostej))
+* Write the release notes from pull request titles ([#1086](https://github.com/fastlane/Xcodeproj/pull/1086)) via Jerome Lacoste ([@lacostej](https://github.com/lacostej))
+
+
+## 1.29.0 (2026-12-30)
+
+##### Enhancements
+
+* Allow colored2 4.x, which no longer modifies a string literal that Ruby 3.4 warns about.  
+  [Jerome Lacoste](https://github.com/lacostej)
+  [#1054](https://github.com/CocoaPods/Xcodeproj/issues/1054)
+
+* Run the specs on Ruby 4.0 and 4.1 in CI. The development Gemfile moves to rake 13 and drops the
+  unused CodeClimate reporter, which needed `ostruct` and `logger`, and the spec task no longer nests
+  `bundle exec`.  
+  [Jerome Lacoste](https://github.com/lacostej)
+
+##### Bug Fixes
+
+* Update minimum required Ruby from 2.6 to 2.7.  
+  [Connor Tumbleson](https://github.com/iBotPeaches)
+  [#1053](https://github.com/CocoaPods/Xcodeproj/pull/1053)
+
+* Require rexml 3.4.2 or later.  
+  [Jerome Lacoste](https://github.com/lacostej)
+
+
+## 1.28.1 (2026-07-06)
 
 ##### Enhancements
 
@@ -8,7 +41,33 @@
 
 ##### Bug Fixes
 
-* None.  
+* Fix `cannot load such file -- kconv`, `cannot load such file -- base64` crash when running on Ruby 3.4.  
+  [Eric Amorde](https://github.com/amorde)
+  [#1046](https://github.com/CocoaPods/Xcodeproj/pull/1046)
+
+
+## 1.28.0 (2026-07-06)
+
+##### Enhancements
+
+* Add objectVersion for Xcode 26.3 compatibility.  
+  [Eric Amorde](https://github.com/amorde)
+  [#1041](https://github.com/CocoaPods/Xcodeproj/pull/1041)
+
+* Add support for `assetTagsByRelativePath` field on `PBXFileSystemSynchronizedBuildFileExceptionSet`.  
+  [Frederik Seiffert](https://github.com/triplef)
+  [#1035](https://github.com/CocoaPods/Xcodeproj/pull/1035)
+
+* Update constants for latest OS versions.  
+  [Eric Amorde](https://github.com/amorde)
+  [#1042](https://github.com/CocoaPods/Xcodeproj/pull/1042)
+
+
+##### Bug Fixes
+
+* Update minimum required Ruby from 2.0 to 2.6.  
+  [Eric Amorde](https://github.com/amorde)
+  [#1043](https://github.com/CocoaPods/Xcodeproj/pull/1043)
 
 
 ## 1.27.0 (2024-10-31)
