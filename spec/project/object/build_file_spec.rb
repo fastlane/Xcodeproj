@@ -46,6 +46,19 @@ module ProjectSpecs
         @build_file.display_name.should == 'BuildFile'
       end
 
+      it 'uses the full path of a file without a name in its comment, as Xcode does' do
+        file_ref = @project.new_file('Classes/Class.m')
+        file_ref.name = nil
+        build_file = @project.new_target(:framework, 'App', :osx).source_build_phase.add_file_reference(file_ref)
+        build_file.ascii_plist_annotation.should == ' Classes/Class.m in Sources '
+        build_file.display_name.should == 'Class.m'
+      end
+
+      it 'is annotated with (null) as in Xcode if no file reference is associated' do
+        @project.new_target(:framework, 'Framework', :osx).headers_build_phase.files << @build_file
+        @build_file.ascii_plist_annotation.should == ' (null) in Headers '
+      end
+
       it 'returns the pretty print representation' do
         @build_file.file_ref = @project.new_file('Class.m')
         @build_file.settings = {}

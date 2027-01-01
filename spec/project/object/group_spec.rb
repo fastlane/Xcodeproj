@@ -40,6 +40,13 @@ module ProjectSpecs
       main_group.ascii_plist_annotation.should == ' App '
     end
 
+    it 'uses the full path as its comment if it has no name, as Xcode does' do
+      @group.name = nil
+      @group.path = 'some/dir'
+      @group.ascii_plist_annotation.should == ' some/dir '
+      @group.display_name.should == 'dir'
+    end
+
     it 'returns the real path' do
       @group.path = 'Classes'
       @group.real_path.should == Pathname.new('/project_dir/Classes')
