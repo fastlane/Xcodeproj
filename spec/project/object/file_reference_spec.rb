@@ -6,6 +6,15 @@ module ProjectSpecs
       @file = @project.new_file('File.m')
     end
 
+    it 'leaves out a name that is the same as the path, as Xcode does' do
+      @file.path = 'File.m'
+      @file.name = 'File.m'
+      @file.to_hash['name'].should.be.nil
+      @file.to_hash['path'].should == 'File.m'
+      @file.name = 'Other.m'
+      @file.to_hash['name'].should == 'Other.m'
+    end
+
     it 'returns the parent' do
       @file.parent.should == @project.main_group
     end

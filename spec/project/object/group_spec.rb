@@ -31,6 +31,14 @@ module ProjectSpecs
       group.parent.should == new_parent
     end
 
+    it 'leaves out a name that is the same as the path, as Xcode does' do
+      @group.path = 'Parent'
+      @group.to_hash['name'].should.be.nil
+      @group.to_hash['path'].should == 'Parent'
+      @group.name = 'Other'
+      @group.to_hash['name'].should == 'Other'
+    end
+
     it 'uses the name or the path of the main group as its comment, as Xcode does' do
       main_group = @project.main_group
       main_group.ascii_plist_annotation.should.be.nil

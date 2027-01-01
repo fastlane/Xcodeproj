@@ -420,6 +420,12 @@ module Xcodeproj
           end
         end
 
+        # Leaves out a name that is the same as the path, as Xcode does.
+        #
+        def to_hash_as(method = :to_hash)
+          super.tap { |hash| hash.delete('name') if hash['name'] == hash['path'] }
+        end
+
         def ascii_plist_annotation
           " #{name || path} " if name || path
         end
