@@ -266,10 +266,10 @@ module Xcodeproj
       return argument if argument.is_a?(Hash)
       if argument.respond_to? :read
         @filepath = Pathname.new(argument.to_path)
-        hash_from_file_content(argument.read)
+        hash_from_file_content(argument.is_a?(Pathname) ? argument.read(:encoding => 'UTF-8') : argument.read)
       elsif File.readable?(argument.to_s)
         @filepath = Pathname.new(argument.to_s)
-        hash_from_file_content(File.read(argument))
+        hash_from_file_content(File.read(argument, :encoding => 'UTF-8'))
       else
         argument
       end
