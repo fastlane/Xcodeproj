@@ -542,6 +542,14 @@ module ProjectSpecs
           @target = @project.targets.first
           @target.dependency_for_target(@subproject.targets.first).should == @target.dependencies.first
         end
+
+        it 'skips dependencies on Swift package products' do
+          @target = @project.targets.find { |t| t.name == 'ContainsSubprojectTests' }
+          dependency = @project.new(PBXTargetDependency)
+          dependency.product_ref = @project.new(XCSwiftPackageProductDependency)
+          @target.dependencies.unshift(dependency)
+          @target.dependency_for_target(@project.targets.first).should == @target.dependencies.last
+        end
       end
     end
 
