@@ -39,6 +39,15 @@ module ProjectSpecs
       @group.to_hash['name'].should == 'Other'
     end
 
+    it 'uses the name or the path of the main group as its comment, as Xcode does' do
+      main_group = @project.main_group
+      main_group.ascii_plist_annotation.should.be.nil
+      main_group.path = 'some/dir'
+      main_group.ascii_plist_annotation.should == ' some/dir '
+      main_group.name = 'App'
+      main_group.ascii_plist_annotation.should == ' App '
+    end
+
     it 'returns the real path' do
       @group.path = 'Classes'
       @group.real_path.should == Pathname.new('/project_dir/Classes')

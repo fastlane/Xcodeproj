@@ -74,7 +74,9 @@ module Xcodeproj
         end
 
         def ascii_plist_annotation
-          " #{display_name} in #{GroupableHelper.parent(self).display_name} "
+          # Several phases can share a build file: name the first one.
+          phase = referrers.first || GroupableHelper.parent(self)
+          " #{display_name} in #{phase.display_name} "
         end
 
         #---------------------------------------------------------------------#
