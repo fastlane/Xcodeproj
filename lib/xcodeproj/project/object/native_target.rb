@@ -229,6 +229,22 @@ module Xcodeproj
           build_phases.grep(PBXShellScriptBuildPhase)
         end
 
+        # In addition to removing the target, this removes its attributes from
+        # the project, its configurations, build files and dependency proxies.
+        #
+        # @see AbstractObject#remove_from_project
+        #
+        # @return [void]
+        #
+        def remove_from_project
+          target_attributes = project.root_object.attributes['TargetAttributes']
+          target_attributes.delete(uuid) if target_attributes
+          build_configuration_list.build_configurations.clear if build_configuration_list
+          build_phases.each { |phase| phase.files.clear } if respond_to?(:build_phases)
+          dependencies.each { |dependency| dependency.target_proxy = nil }
+          super
+        end
+
         # Adds a dependency on the given target.
         #
         # @param  [AbstractTarget] target
@@ -271,11 +287,11 @@ module Xcodeproj
         #
         def dependency_for_target(target)
           dependencies.find do |dep|
-            if dep.target_proxy.remote?
+            if dep.target_proxy && dep.target_proxy.remote?
               subproject_reference = project.reference_for_path(target.project.path)
               uuid = subproject_reference.uuid if subproject_reference
               dep.target_proxy.remote_global_id_string == target.uuid && dep.target_proxy.container_portal == uuid
-            else
+            elsif dep.target
               dep.target.uuid == target.uuid
             end
           end
@@ -414,7 +430,7 @@ module Xcodeproj
         # @return [Hash{String => Hash}] A hash suitable to display the object
         #         to the user.
         #
-        def pretty_print
+        def pretty_print_value
           {
             display_name => {
               'Build Phases' => build_phases.map(&:pretty_print),
@@ -422,6 +438,7 @@ module Xcodeproj
             },
           }
         end
+        private :pretty_print_value
       end
 
       #-----------------------------------------------------------------------#
@@ -659,11 +676,10 @@ module Xcodeproj
         # @return [AbstractBuildPhase] the build phase whose class match the given phase_class.
         #
         def find_or_create_build_phase_by_class(phase_class)
-          @phases ||= {}
           unless phase_class < AbstractBuildPhase
             raise ArgumentError, "#{phase_class} must be a subclass of #{AbstractBuildPhase.class}"
           end
-          @phases[phase_class] ||= build_phases.find { |bp| bp.class == phase_class } ||
+          build_phases.find { |bp| bp.class == phase_class } ||
             project.new(phase_class).tap { |bp| build_phases << bp }
         end
 
@@ -711,6 +727,19 @@ module Xcodeproj
         def excluded_keys_for_serialization_when_empty
           %w(packageProductDependencies fileSystemSynchronizedGroups)
         end
+
+        # In addition to removing the target, this removes its product
+        # reference unless a build file of another target still uses it.
+        #
+        # @see AbstractObject#remove_from_project
+        #
+        # @return [void]
+        #
+        def remove_from_project
+          product = product_reference
+          super
+          product.remove_from_project if product && product.referrers.all? { |r| r.is_a?(PBXGroup) }
+        end
       end
 
       #-----------------------------------------------------------------------#
@@ -756,6 +785,10 @@ module Xcodeproj
         # @return [String] e.g "/usr/bin/make"
         #
         attribute :build_tool_path, String
+
+        # @return [String] the Info.plist contents of the target, as XML.
+        #
+        attribute :product_settings_xml, String
 
         # @return [PBXBuildRule] the build phases of the target.
         #

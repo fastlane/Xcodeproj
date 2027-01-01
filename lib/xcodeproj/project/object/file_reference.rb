@@ -146,6 +146,10 @@ module Xcodeproj
           super.tap { |hash| hash.delete('name') if hash['name'] == hash['path'] }
         end
 
+        def ascii_plist_annotation
+          " #{name || path} "
+        end
+
         # @return [PBXGroup, PBXProject] the parent of the file.
         #
         def parent

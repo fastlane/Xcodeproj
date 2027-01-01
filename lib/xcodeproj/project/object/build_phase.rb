@@ -8,6 +8,10 @@ module Xcodeproj
       class AbstractBuildPhase < AbstractObject
         # @!group Attributes
 
+        # @return [String] the name of the build phase.
+        #
+        attribute :name, String
+
         # @return [ObjectList<PBXBuildFile>] the files processed by this build
         #         configuration.
         #
@@ -219,10 +223,6 @@ module Xcodeproj
       class PBXCopyFilesBuildPhase < AbstractBuildPhase
         # @!group Attributes
 
-        # @return [String] the name of the build phase.
-        #
-        attribute :name, String
-
         # @return [String] the subpath of `dst_subfolder_spec` where this file
         #         should be copied to.
         #
@@ -238,7 +238,7 @@ module Xcodeproj
         # @return [Hash{String => Hash}] A hash suitable to display the build
         #         phase to the user.
         #
-        def pretty_print
+        def pretty_print_value
           {
             display_name => {
               'Destination Path' => dst_path,
@@ -247,6 +247,7 @@ module Xcodeproj
             },
           }
         end
+        private :pretty_print_value
 
         # Alias method for #dst_subfolder_spec=, which accepts symbol values
         # instead of numeric string values.
@@ -282,10 +283,6 @@ module Xcodeproj
       #
       class PBXShellScriptBuildPhase < AbstractBuildPhase
         # @!group Attributes
-
-        # @return [String] the name of the build phase.
-        #
-        attribute :name, String
 
         # @return [Array<String>] an array of the paths to pass to the script.
         #
@@ -327,6 +324,27 @@ module Xcodeproj
         #
         attribute :shell_script, String, "# Type a script or drag a script file from your workspace to insert its path.\n"
 
+        alias simple_shell_script= shell_script=
+        private :simple_shell_script=
+
+        # Sets the script to perform.
+        #
+        # Xcode 16.3 and later serialize the script as an array of its
+        # newline separated lines instead of a single string, e.g.
+        # `shellScript = ("swiftlint", "",);` for `"swiftlint\n"`. Such values
+        # are joined back together so that the attribute always exposes a
+        # string.
+        #
+        # @param  [String, Array<String>] value
+        #         the script to perform.
+        #
+        # @return [void]
+        #
+        def shell_script=(value)
+          value = value.join("\n") if value.is_a?(Array)
+          self.simple_shell_script = value
+        end
+
         # @return [String] whether or not the ENV variables should be shown in
         #         the build log.
         #
@@ -339,7 +357,7 @@ module Xcodeproj
         # @return [Hash{String => Hash}] A hash suitable to display the build
         #         phase to the user.
         #
-        def pretty_print
+        def pretty_print_value
           {
             display_name => {
               'Input File List Paths' => input_file_list_paths || [],
@@ -351,6 +369,7 @@ module Xcodeproj
             },
           }
         end
+        private :pretty_print_value
       end
 
       #-----------------------------------------------------------------------#
@@ -361,6 +380,20 @@ module Xcodeproj
       # @note This phase can appear multiple times in a target.
       #
       class PBXRezBuildPhase < AbstractBuildPhase
+      end
+
+      #-----------------------------------------------------------------------#
+
+      # The phase responsible for compiling AppleScript files.
+      #
+      class PBXAppleScriptBuildPhase < AbstractBuildPhase
+        # @return [String] the name of the AppleScript context.
+        #
+        attribute :context_name, String, ''
+
+        # @return [String] whether the AppleScript context is shared.
+        #
+        attribute :is_shared_context, String, '0'
       end
 
       #-----------------------------------------------------------------------#

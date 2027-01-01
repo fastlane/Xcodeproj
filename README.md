@@ -76,7 +76,8 @@ For more information consult `xcodeproj --help`.
 ## Collaborate
 
 All Xcodeproj development happens on [GitHub][xcodeproj]. Contributing patches
-is really easy and gratifying.
+is really easy and gratifying. Start with [AGENTS.md](AGENTS.md) for the checks to run, and
+[docs/XcodeFormat.md](docs/XcodeFormat.md) if Xcodeproj and Xcode write a project differently.
 
 Follow [@CocoaPods][twitter] to get up to date information about what's
 going on in the CocoaPods world.

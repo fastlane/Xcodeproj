@@ -44,6 +44,14 @@ module ProjectSpecs
     end
 
     describe '#container_portal_annotation' do
+      it 'uses the full path of a subproject without a name, as Xcode does' do
+        subproject = @project.new(PBXFileReference)
+        subproject.path = 'sub/Sub.xcodeproj'
+        @proxy.container_portal = subproject.uuid
+        @project.objects_by_uuid[subproject.uuid] = subproject
+        @proxy.container_portal_annotation.should == ' sub/Sub.xcodeproj '
+      end
+
       it 'explains which item is broken if the subproject is missing' do
         @proxy.container_portal = 'MISSING'
         @proxy.remote_info = 'Pods'

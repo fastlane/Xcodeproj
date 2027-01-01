@@ -132,9 +132,16 @@ module Xcodeproj
     # @return [Hash] The compatibility version string for different object versions.
     #
     COMPATIBILITY_VERSION_BY_OBJECT_VERSION = {
+      110 => 'Xcode 27.0',
       100 => 'Xcode 26.3',
+      90 => 'Xcode 16.3',
       77 => 'Xcode 16.0', # with project compatibility set to Xcode 16.0
-      71 => 'Xcode 16.2',
+      # Xcode picks 70 to 76 from what the project contains, when it is kept in an older format.
+      76 => 'Xcode 16.0',
+      75 => 'Xcode 16.0',
+      74 => 'Xcode 16.0',
+      73 => 'Xcode 16.0',
+      71 => 'Xcode 16.0',
       70 => 'Xcode 16.0',
       63 => 'Xcode 15.3',
       60 => 'Xcode 15.0',
@@ -145,6 +152,7 @@ module Xcodeproj
       52 => 'Xcode 11.0',
       51 => 'Xcode 10.0',
       50 => 'Xcode 9.3',
+      49 => 'Xcode 9.0',
       48 => 'Xcode 8.0',
       47 => 'Xcode 6.3',
       46 => 'Xcode 3.2',
