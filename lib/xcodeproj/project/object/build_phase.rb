@@ -8,6 +8,10 @@ module Xcodeproj
       class AbstractBuildPhase < AbstractObject
         # @!group Attributes
 
+        # @return [String] the name of the build phase.
+        #
+        attribute :name, String
+
         # @return [ObjectList<PBXBuildFile>] the files processed by this build
         #         configuration.
         #
@@ -219,10 +223,6 @@ module Xcodeproj
       class PBXCopyFilesBuildPhase < AbstractBuildPhase
         # @!group Attributes
 
-        # @return [String] the name of the build phase.
-        #
-        attribute :name, String
-
         # @return [String] the subpath of `dst_subfolder_spec` where this file
         #         should be copied to.
         #
@@ -282,10 +282,6 @@ module Xcodeproj
       #
       class PBXShellScriptBuildPhase < AbstractBuildPhase
         # @!group Attributes
-
-        # @return [String] the name of the build phase.
-        #
-        attribute :name, String
 
         # @return [Array<String>] an array of the paths to pass to the script.
         #
