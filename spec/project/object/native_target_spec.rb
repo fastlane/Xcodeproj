@@ -763,6 +763,22 @@ module ProjectSpecs
 
   #---------------------------------------------------------------------------#
 
+  describe PBXLegacyTarget do
+    it 'keeps the product settings when the project is saved' do
+      target = @project.new(PBXLegacyTarget)
+      target.name = 'Tool'
+      target.build_configuration_list = @project.new(XCConfigurationList)
+      target.product_settings_xml = '<plist/>'
+      @project.targets << target
+      path = SpecHelper.temporary_directory + 'LegacyTarget.xcodeproj'
+      @project.save(path)
+      (path + 'project.pbxproj').read.should.include 'productSettingsXML = "<plist/>";'
+      Xcodeproj::Project.open(path).targets.first.product_settings_xml.should == '<plist/>'
+    end
+  end
+
+  #---------------------------------------------------------------------------#
+
   describe PBXNativeTarget do
     describe 'In general' do
       before do
