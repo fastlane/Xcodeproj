@@ -71,6 +71,13 @@ module Xcodeproj
         #
         attribute :wraps_lines, String
 
+        # @return [String] The text encoding of the files in the group.
+        #
+        # @example
+        #   `4`
+        #
+        attribute :file_encoding, String
+
         # @return [String] Comments associated with this group.
         #
         # @note   This is apparently no longer used by Xcode.
@@ -414,7 +421,7 @@ module Xcodeproj
         end
 
         def ascii_plist_annotation
-          super unless self.equal?(project.main_group)
+          " #{name || path} " if name || path
         end
 
         # Sorts the to many attributes of the object according to the display

@@ -140,6 +140,10 @@ module Xcodeproj
           end
         end
 
+        def ascii_plist_annotation
+          " #{name || path} "
+        end
+
         # @return [PBXGroup, PBXProject] the parent of the file.
         #
         def parent

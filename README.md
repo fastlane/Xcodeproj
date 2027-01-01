@@ -1,8 +1,7 @@
 # Xcodeproj
 
-[![Build Status](https://github.com/CocoaPods/Xcodeproj/workflows/Specs/badge.svg)](https://github.com/CocoaPods/Xcodeproj/actions/workflows/Specs.yml)
-[![Maintainability](https://api.codeclimate.com/v1/badges/40ae104586c859d3581e/maintainability)](https://codeclimate.com/github/CocoaPods/Xcodeproj/maintainability)
-[![Test Coverage](https://api.codeclimate.com/v1/badges/40ae104586c859d3581e/test_coverage)](https://codeclimate.com/github/CocoaPods/Xcodeproj/test_coverage)
+[![Gem](https://img.shields.io/gem/v/xcodeproj.svg?style=flat)](https://rubygems.org/gems/xcodeproj)
+[![Build Status](https://github.com/fastlane/Xcodeproj/actions/workflows/Specs.yml/badge.svg?branch=master)](https://github.com/fastlane/Xcodeproj/actions/workflows/Specs.yml)
 
 Xcodeproj lets you create and modify Xcode projects from [Ruby][ruby].
 Script boring management tasks or build Xcode-friendly libraries. Also includes
@@ -77,7 +76,8 @@ For more information consult `xcodeproj --help`.
 ## Collaborate
 
 All Xcodeproj development happens on [GitHub][xcodeproj]. Contributing patches
-is really easy and gratifying.
+is really easy and gratifying. Start with [AGENTS.md](AGENTS.md) for the checks to run, and
+[docs/XcodeFormat.md](docs/XcodeFormat.md) if Xcodeproj and Xcode write a project differently.
 
 Follow [@CocoaPods][twitter] to get up to date information about what's
 going on in the CocoaPods world.

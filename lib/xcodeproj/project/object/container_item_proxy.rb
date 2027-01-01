@@ -93,7 +93,12 @@ module Xcodeproj
 
         def container_portal_annotation
           if remote?
-            " #{File.basename(project.objects_by_uuid[container_portal].real_path)} "
+            container = project.objects_by_uuid[container_portal]
+            unless container
+              raise "[Xcodeproj] Consistency issue: `#{remote_info}` (#{isa} #{uuid}) belongs to a subproject " \
+                "that is no longer in the project (#{container_portal}). Remove the target dependency or file that uses it."
+            end
+            container.ascii_plist_annotation
           else
             project.root_object.ascii_plist_annotation
           end

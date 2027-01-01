@@ -111,7 +111,8 @@ module Xcodeproj
       #
       def delete(object)
         perform_deletion_operations(object)
-        super
+        # Array#delete would also remove other objects with the same contents
+        reject! { |other| other.equal?(object) } ? object : super
       end
 
       # Removes the object at the given index from the list and updates its

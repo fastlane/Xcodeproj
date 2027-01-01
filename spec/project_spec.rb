@@ -58,11 +58,19 @@ module ProjectSpecs
         project.root_object.compatibility_version.should == 'Xcode 9.3'
       end
 
-      it 'raises when a compatibiliy version string cannot be found for an unknown object version' do
-        e = should.raise ArgumentError do
-          Xcodeproj::Project.new('foo.xcodeproj', false, 999)
+      it 'leaves out the compatibility version of an unknown object version' do
+        project = Xcodeproj::Project.new('foo.xcodeproj', false, 999)
+        project.object_version.should == '999'
+        project.root_object.to_hash.should.not.include?('compatibilityVersion')
+      end
+
+      it 'raises when the object version is not an integer' do
+        [nil, '77'].each do |object_version|
+          e = should.raise ArgumentError do
+            Xcodeproj::Project.new('foo.xcodeproj', false, object_version)
+          end
+          e.message.should == "[Xcodeproj] The object version must be an integer, got `#{object_version.inspect}`."
         end
-        e.message.should == '[Xcodeproj] Unable to find compatibility version string for object version `999`.'
       end
 
       it 'initializes the root object products group' do
@@ -91,6 +99,23 @@ module ProjectSpecs
         object_version = Xcodeproj::Constants::LAST_KNOWN_OBJECT_VERSION
         @project = Xcodeproj::Project.new('foo.xcodeproj', false, object_version)
         @project.object_version.should == object_version.to_s
+      end
+
+      it 'sets the compatibility version for object versions 49, 71, 73 to 76, 90 and 110' do
+        {
+          49 => 'Xcode 9.0',
+          71 => 'Xcode 16.0',
+          73 => 'Xcode 16.0',
+          74 => 'Xcode 16.0',
+          75 => 'Xcode 16.0',
+          76 => 'Xcode 16.0',
+          90 => 'Xcode 16.3',
+          110 => 'Xcode 27.0',
+        }.each do |object_version, compatibility_version|
+          project = Xcodeproj::Project.new('foo.xcodeproj', false, object_version)
+          project.object_version.should == object_version.to_s
+          project.root_object.compatibility_version.should == compatibility_version
+        end
       end
     end
 
@@ -129,13 +154,26 @@ module ProjectSpecs
         product_ref_group.class.should == PBXGroup
       end
 
-      it 'initializes the root object products group also from projects that don\'t have an explicit reference' do
+      it 'does not set the products group of a project that has none, so that saving it leaves it as it was' do
+        path = fixture_path('Cocoa Application Without productRefGroup.xcodeproj')
+        project = Xcodeproj::Project.open(path)
+        project.root_object.product_ref_group.should.be.nil
+
+        Dir.mktmpdir do |dir|
+          project.save(File.join(dir, 'Saved.xcodeproj'))
+          plist = Xcodeproj::Plist.read_from_path(File.join(dir, 'Saved.xcodeproj', 'project.pbxproj'))
+          plist['objects'][plist['rootObject']].key?('productRefGroup').should.be.false
+        end
+      end
+
+      it 'uses the Products group as the products group of a project that has none, on first use' do
         path = fixture_path('Cocoa Application Without productRefGroup.xcodeproj')
         project = Xcodeproj::Project.open(path)
 
-        product_ref_group = project.root_object.product_ref_group
-        product_ref_group.class.should == PBXGroup
-        project.root_object.main_group.children.should.include?(product_ref_group)
+        products_group = project.products_group
+        products_group.uuid.should == 'E525238D16245A900012E2BA'
+        project.root_object.product_ref_group.should == products_group
+        project.root_object.main_group.children.should.include?(products_group)
       end
 
       # It implicitly checks that all the attributes for the known ISAs.
@@ -289,6 +327,13 @@ module ProjectSpecs
         contents = File.read(@tmp_path + 'project.pbxproj')
         contents.should.include('わくわく')
         contents.should.include('Cédric')
+      end
+
+      it 'saves a name containing */ so that the project can be opened again' do
+        @project.main_group.new_group('Group */ Name')
+        @project.save(@tmp_path)
+        File.read(@tmp_path + 'project.pbxproj').should.include('/* Group (*)/ Name */')
+        Xcodeproj::Project.open(@tmp_path).main_group.groups.map(&:name).should.include 'Group */ Name'
       end
     end
 
@@ -466,6 +511,20 @@ module ProjectSpecs
           } } } }
       end
 
+      it 'supports Ruby pretty printers for the project and its nested objects' do
+        require 'pp'
+        target = @project.new_target(:application, 'App', :ios, '12.0')
+        file = @project.new_file('main.m')
+        build_file = target.source_build_phase.add_file_reference(file)
+        objects = [
+          @project, @project.main_group, file, target, target.build_configurations.first, build_file,
+          target.new_copy_files_build_phase('Copy'), target.new_shell_script_build_phase('Script')
+        ]
+        objects.each do |object|
+          PP.pp([object], +'').should == PP.pp([object.pretty_print], +'')
+        end
+      end
+
       it 'returns a pretty print representation' do
         pretty_print = @project.pretty_print
         pretty_print['Build Configurations'] = []
@@ -486,6 +545,15 @@ module ProjectSpecs
       it 'does not have duplicate UUIDS' do
         @project.predictabilize_uuids
         @project.uuids.size.should == @project.uuids.uniq.size
+      end
+
+      it 'keeps files with the same name in different folders' do
+        target = @project.new_target(:framework, 'Framework', :osx)
+        files = %w(A B).map { |folder| @project.new_group(folder, folder).new_file('Same.m') }
+        target.add_file_references(files)
+        @project.predictabilize_uuids
+        build_files = @project.objects.grep(Xcodeproj::Project::Object::PBXBuildFile)
+        (files.map(&:uuid) - build_files.map { |build_file| build_file.file_ref.uuid }).should == []
       end
 
       describe 'two projects created with the same steps' do

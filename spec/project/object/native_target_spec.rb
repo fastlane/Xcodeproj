@@ -542,6 +542,14 @@ module ProjectSpecs
           @target = @project.targets.first
           @target.dependency_for_target(@subproject.targets.first).should == @target.dependencies.first
         end
+
+        it 'skips dependencies on Swift package products' do
+          @target = @project.targets.find { |t| t.name == 'ContainsSubprojectTests' }
+          dependency = @project.new(PBXTargetDependency)
+          dependency.product_ref = @project.new(XCSwiftPackageProductDependency)
+          @target.dependencies.unshift(dependency)
+          @target.dependency_for_target(@project.targets.first).should == @target.dependencies.last
+        end
       end
     end
 
@@ -575,6 +583,14 @@ module ProjectSpecs
 
       it 'returns the frameworks build phase' do
         @target.frameworks_build_phases.class.should == PBXFrameworksBuildPhase
+      end
+
+      it 'creates a new build phase after the previous one was removed' do
+        removed = @target.frameworks_build_phase
+        removed.remove_from_project
+        phase = @target.frameworks_build_phase
+        phase.should.not.equal?(removed)
+        @target.build_phases.should.include?(phase)
       end
 
       it "creates a new 'copy files build phase'" do
@@ -742,6 +758,32 @@ module ProjectSpecs
 
     #----------------------------------------#
 
+    describe '#remove_from_project' do
+      it 'leaves nothing that belongs to the target in the project' do
+        @project.new_target(:framework, 'Kept', :osx)
+        @project.root_object.attributes['TargetAttributes'] = {}
+        before = @project.objects.map(&:uuid).sort
+        target = @project.new_target(:framework, 'Removed', :osx)
+        @project.root_object.attributes['TargetAttributes'][target.uuid] = { 'ProvisioningStyle' => 'Manual' }
+        target.add_dependency(@project.targets.first)
+        product = target.product_reference
+
+        target.remove_from_project
+        @project.root_object.attributes['TargetAttributes'].should == {}
+        (@project.objects.map(&:uuid) - [product.uuid]).sort.should == before
+      end
+
+      it 'also works for aggregate targets' do
+        before = @project.objects.map(&:uuid).sort
+        target = @project.new_aggregate_target('Removed')
+        target.new_shell_script_build_phase
+        target.remove_from_project
+        @project.objects.map(&:uuid).sort.should == before
+      end
+    end
+
+    #----------------------------------------#
+
     describe 'AbstractObject Hooks' do
       before do
         @target = @project.new_target(:framework, 'Pods', :ios)
@@ -758,6 +800,22 @@ module ProjectSpecs
         build_configurations = pretty_print['Pods']['Build Configurations']
         build_configurations.map { |bf| bf.keys.first } .should == %w(Release Debug)
       end
+    end
+  end
+
+  #---------------------------------------------------------------------------#
+
+  describe PBXLegacyTarget do
+    it 'keeps the product settings when the project is saved' do
+      target = @project.new(PBXLegacyTarget)
+      target.name = 'Tool'
+      target.build_configuration_list = @project.new(XCConfigurationList)
+      target.product_settings_xml = '<plist/>'
+      @project.targets << target
+      path = SpecHelper.temporary_directory + 'LegacyTarget.xcodeproj'
+      @project.save(path)
+      (path + 'project.pbxproj').read.should.include 'productSettingsXML = "<plist/>";'
+      Xcodeproj::Project.open(path).targets.first.product_settings_xml.should == '<plist/>'
     end
   end
 
@@ -830,6 +888,30 @@ module ProjectSpecs
             Nanaimo::String.new('uuid1', ' SwiftPackageProductDependency '),
             Nanaimo::String.new('uuid2', ' SwiftPackageProductDependency '),
           ]
+        end
+      end
+
+      describe '#remove_from_project' do
+        it 'removes its product reference' do
+          product = @target.product_reference
+          @target.remove_from_project
+          @project.products_group.files.should.not.include product
+          @project.objects_by_uuid[product.uuid].should.be.nil
+        end
+
+        it 'leaves a single product when the target is created again' do
+          @target.remove_from_project
+          @project.new_target(:static_library, 'Pods', :ios)
+          @project.products_group.files.map(&:path).should == ['libPods.a']
+        end
+
+        it 'keeps its product reference when another target embeds it' do
+          app = @project.new_target(:application, 'App', :ios)
+          product = @target.product_reference
+          app.frameworks_build_phase.add_file_reference(product)
+          @target.remove_from_project
+          @project.products_group.files.should.include product
+          app.frameworks_build_phase.files_references.should.include product
         end
       end
     end

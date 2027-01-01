@@ -25,6 +25,16 @@ module ProjectSpecs
           @helper.parent(file).should == @project.main_group
         end
 
+        it 'returns the main group for a file that is only in build phases' do
+          file = @project.new_file('libFile.dylib')
+          target = @project.new_target(:application, 'App', :ios)
+          target.frameworks_build_phase.add_file_reference(file)
+          target.new_copy_files_build_phase.add_file_reference(file)
+          @project.main_group.children.delete(file)
+          @helper.parent(file).should == @project.main_group
+          file.real_path.should == @project.project_dir + 'libFile.dylib'
+        end
+
         it 'raises if there is not a suitable parent' do
           @group.remove_referrer(@project.main_group)
           should.raise do

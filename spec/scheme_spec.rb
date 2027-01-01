@@ -226,6 +226,13 @@ module ProjectSpecs
         @scheme.to_s.lines.first.chomp.should == '<?xml version="1.0" encoding="UTF-8"?>'
       end
 
+      it 'leaves out test bundles and runnables without a target, which crash Xcode' do
+        @scheme.test_action.add_testable(XCScheme::TestAction::TestableReference.new)
+        @scheme.launch_action.buildable_product_runnable = XCScheme::BuildableProductRunnable.new(nil, 0)
+        @scheme.to_s.should.not.include '<TestableReference'
+        @scheme.to_s.scan('<BuildableProductRunnable').size.should == 1
+      end
+
       it 'indents the string representation as Xcode' do
         expected = <<-XML.gsub(/^ {8}/, '')
         <?xml version="1.0" encoding="UTF-8"?>
