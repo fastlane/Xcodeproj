@@ -214,6 +214,13 @@ module ProjectSpecs
           @target.resolved_build_setting('A_BUILD_SETTING_WITH_VALUE', true).should == { 'Release' => 'Some value', 'Debug' => 'Some value' }
         end
 
+        it 'resolves a reference to the same key with the value of the project xcconfig' do
+          project_xcconfig = @project.new_file(fixture_path('project.xcconfig'))
+          @project.build_configuration_list.build_configurations.each { |build_config| build_config.base_configuration_reference = project_xcconfig }
+          @target.build_configuration_list.set_setting('PRODUCT_BUNDLE_IDENTIFIER', '$(PRODUCT_BUNDLE_IDENTIFIER).suffix')
+          @target.resolved_build_setting('PRODUCT_BUNDLE_IDENTIFIER', true).should == { 'Release' => 'com.cocoapods.app.suffix', 'Debug' => 'com.cocoapods.app.dev.suffix' }
+        end
+
         it 'returns the resolved build setting considering environment variables' do
           ENV['TARGET_REFERENCE_ENVIRONMENT'] = 'ENVIRONMENT_VARIABLE_VALUE'
           target_xcconfig = @project.new_file(fixture_path('target.xcconfig'))

@@ -8,10 +8,6 @@ module Xcodeproj
       # {PBXProject} or a {PBXNativeTarget}.
       #
       class XCBuildConfiguration < AbstractObject
-        MUTUAL_RECURSION_SENTINEL = 'xcodeproj.mutual_recursion_sentinel'.freeze
-
-        private_constant :MUTUAL_RECURSION_SENTINEL
-
         # @!group Attributes
 
         # @return [String] the name of the configuration.
@@ -100,38 +96,28 @@ module Xcodeproj
         #        the key of the build setting.
         #
         # @param [PBXNativeTarget] root_target
-        #        use this to resolve complete recursion between project and targets.
-        #
-        # @param [String] previous_key
-        #        use this to resolve complete recursion between different build settings.
+        #        the target whose settings are used for the references to other settings.
         #
         # @return [String] The value of the build setting
         #
-        def resolve_build_setting(key, root_target = nil, previous_key = nil)
-          setting = build_settings[key]
-          setting = resolve_variable_substitution(key, setting, root_target, previous_key)
+        def resolve_build_setting(key, root_target = nil, _previous_key = nil)
+          root_configuration = (root_target && root_target.build_configuration_list[name]) || self
+          resolve_setting_in_levels(key, root_configuration.setting_levels, key => setting_levels.size)
+        end
 
-          config_setting = config[key]
-          config_setting = resolve_variable_substitution(key, config_setting, root_target, previous_key)
+        protected
 
-          project_setting = project.build_configuration_list[name]
-          project_setting = nil if equal?(project_setting)
-          project_setting &&= project_setting.resolve_build_setting(key, root_target)
-
+        # @return [Array<Hash, ENV>] the sources of build settings, each one overriding the previous ones.
+        #
+        def setting_levels
+          project_configuration = project.build_configuration_list[name]
+          project_configuration = nil if equal?(project_configuration)
           defaults = {
             'CONFIGURATION' => name,
             'SRCROOT' => project.project_dir.to_s,
           }
-
-          # if previous_key is nil, it means that we're back at the first call, so we can replace our sentinel string
-          # used to prevent recursion with nil
-          if previous_key.nil? && setting == MUTUAL_RECURSION_SENTINEL
-            setting = nil
-          end
-
-          [defaults[key], project_setting, config_setting, setting, ENV[key]].compact.reduce(nil) do |inherited, value|
-            expand_build_setting(value, inherited)
-          end
+          inherited_levels = project_configuration ? project_configuration.setting_levels[0...-1] : [defaults]
+          inherited_levels + [config, build_settings, ENV]
         end
 
         #---------------------------------------------------------------------#
@@ -149,11 +135,15 @@ module Xcodeproj
             (?: # non-capturing group
               [{] # matches a single character on this list
                 #{VARIABLE_NAME_PATTERN}
+                (?::default=([^(){}:$]*))? # the value to use if the variable is empty
               [}] # matches a single character on this list
               | # or
               [(] # matches a single character on this list
                 #{VARIABLE_NAME_PATTERN}
+                (?::default=([^(){}:$]*))? # the value to use if the variable is empty
               [)] # matches a single character on this list
+              | # or
+              (?<![$\\]\$)([_a-zA-Z][_a-zA-Z0-9]*)(?![_a-zA-Z0-9.]) # a name alone: Xcode reads a dot as part of it
             )
           /x
         private_constant :CAPTURE_VARIABLE_IN_BUILD_CONFIG
@@ -172,12 +162,25 @@ module Xcodeproj
           build_setting_value.flat_map { |value| Constants::INHERITED_KEYWORDS.include?(value) ? inherited : value }
         end
 
-        def resolve_variable_substitution(key, value, root_target, previous_key = nil)
+        # Like Xcode, resolves a reference to a setting that is already being resolved with the levels below the one
+        # where it was found. This also ends all loops between settings.
+        #
+        # @param [Hash{String => Integer}] limits
+        #        the number of levels that can be used, for the settings being resolved.
+        #
+        def resolve_setting_in_levels(key, levels, limits)
+          level = levels.first(limits.fetch(key, levels.size)).rindex { |settings| settings[key] }
+          return unless level
+
+          limits = limits.merge(key => level)
+          value = resolve_references(key, levels[level][key], levels, limits)
+          expand_build_setting(value, resolve_setting_in_levels(key, levels, limits))
+        end
+
+        def resolve_references(key, value, levels, limits)
           case value
           when Array
-            return value.map { |v| resolve_variable_substitution(key, v, root_target) }
-          when nil
-            return
+            return value.map { |v| resolve_references(key, v, levels, limits) }
           when String
             # we know how to resolve strings!
             nil
@@ -185,36 +188,22 @@ module Xcodeproj
             raise ArgumentError, "Settings values can only be nil, string, or array, got #{value.inspect} for #{key}"
           end
 
-          unless variable_match_data = value.match(CAPTURE_VARIABLE_IN_BUILD_CONFIG)
-            # no variables left, return the value unchanged
-            return value
-          end
-          variable_reference, variable = *variable_match_data.values_at(0, 1, 2).compact
-
-          case variable
-          when 'inherited'
+          resolved = value.gsub(CAPTURE_VARIABLE_IN_BUILD_CONFIG) do |reference|
+            match = Regexp.last_match
+            variable = match[1] || match[3] || match[5]
+            default = match[2] || match[4]
+            variable = key if variable == 'inherited'
             # this is handled separately, after resolving all other variable references
-            value
-          when key
-            # to prevent infinite recursion
-            nil
-          when previous_key
-            # to prevent infinite recursion; we don't return nil as for the self recursion because it needs to be
-            # distinguished outside this method too
-            MUTUAL_RECURSION_SENTINEL
-          else
-            configuration_to_resolve_against = root_target ? root_target.build_configuration_list[name] : self
-            resolved_value_for_variable = configuration_to_resolve_against.resolve_build_setting(variable, root_target, key) || ''
+            next '$(inherited)' if variable == key && default.nil?
 
-            # we use this sentinel string instead of nil, because, otherwise, it would be swallowed by the default empty
-            # string from the preceding line, and we want to distinguish between mutual recursion and other cases
-            if resolved_value_for_variable == MUTUAL_RECURSION_SENTINEL
-              return MUTUAL_RECURSION_SENTINEL
-            end
-
-            value = value.gsub(variable_reference, resolved_value_for_variable)
-            resolve_variable_substitution(key, value, root_target)
+            variable_value = Array(resolve_setting_in_levels(variable, levels, limits)).join(' ')
+            next default if default && variable_value.empty?
+            # Xcode leaves a name alone as is if there is no such setting
+            next reference if match[5] && levels.none? { |settings| settings[variable] }
+            variable_value
           end
+          # the name of a variable can itself contain variables
+          resolved == value ? value : resolve_references(key, resolved, levels, limits)
         end
 
         def sorted_build_settings
