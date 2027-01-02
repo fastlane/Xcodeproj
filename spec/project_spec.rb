@@ -710,6 +710,12 @@ module ProjectSpecs
           result = @project.add_build_configuration('App Store', :release)
           result.class.should == XCBuildConfiguration
         end
+
+        it 'raises when the type is not known' do
+          error = lambda { @project.add_build_configuration('Debug-stage', :debug_stage) }.should.raise(Xcodeproj::Informative)
+          error.message.should.include('Unknown type `:debug_stage` for the build configuration `Debug-stage`')
+          @project.build_configurations.map(&:name).sort.should == %w(Debug Release)
+        end
       end
 
       it 'can be sorted' do
