@@ -1,11 +1,11 @@
 module Xcodeproj
   class Command
     class TargetDiff < Command
-      self.summary = 'Shows the difference between two targets'
+      self.summary = 'Shows sources and bundle resources added in the second target'
 
       def self.options
         [
-          ['--project PATH', 'The Xcode project document to use.'],
+          ['--project=PATH', 'The Xcode project document to use.'],
         ].concat(super)
       end
 
@@ -17,7 +17,7 @@ module Xcodeproj
       def initialize(argv)
         @target1 = argv.shift_argument
         @target2 = argv.shift_argument
-        self.xcodeproj_path = argv.option('--project')
+        self.xcodeproj_path = argv.option('project')
         super
       end
 
@@ -29,11 +29,12 @@ module Xcodeproj
       def run
         require 'yaml'
         differ = Helper::TargetDiff.new(xcodeproj, @target1, @target2)
-        files = differ.new_source_build_files.map do |build_file|
+        added = differ.new_source_build_files + differ.new_resource_build_files
+        files = added.map do |build_file|
           {
             'Name' => build_file.file_ref.name,
             'Path' => build_file.file_ref.path,
-            'Build settings' => build_file.settings,
+            'Build settings' => build_file.settings
           }
         end
         puts files.to_yaml
