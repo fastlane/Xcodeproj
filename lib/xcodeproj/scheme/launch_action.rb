@@ -59,7 +59,7 @@ module Xcodeproj
       #
       def location_scenario_reference=(reference)
         @xml_element.delete_element('LocationScenarioReference')
-        @xml_element.add_element(reference.xml_element) if reference
+        @xml_element.add_element(reference.unattached.xml_element) if reference
       end
 
       # @return [Bool]
@@ -122,7 +122,7 @@ module Xcodeproj
       #
       def buildable_product_runnable=(runnable)
         @xml_element.delete_element('BuildableProductRunnable')
-        @xml_element.add_element(runnable.xml_element) if runnable
+        @xml_element.add_element(runnable.unattached.xml_element) if runnable
       end
 
       # @return [EnvironmentVariables]
@@ -137,7 +137,7 @@ module Xcodeproj
       #
       def environment_variables=(env_vars)
         @xml_element.delete_element(XCScheme::VARIABLES_NODE)
-        @xml_element.add_element(env_vars.xml_element) if env_vars
+        @xml_element.add_element(env_vars.unattached.xml_element) if env_vars
         env_vars
       end
 
@@ -155,7 +155,7 @@ module Xcodeproj
       #
       def command_line_arguments=(arguments)
         @xml_element.delete_element(XCScheme::COMMAND_LINE_ARGS_NODE)
-        @xml_element.add_element(arguments.xml_element) if arguments
+        @xml_element.add_element(arguments.unattached.xml_element) if arguments
         arguments
       end
 
@@ -172,7 +172,7 @@ module Xcodeproj
       #        Add a MacroExpansion to this LaunchAction
       #
       def add_macro_expansion(macro_expansion)
-        @xml_element.add_element(macro_expansion.xml_element)
+        @xml_element.add_element(macro_expansion.unattached.xml_element)
       end
     end
   end

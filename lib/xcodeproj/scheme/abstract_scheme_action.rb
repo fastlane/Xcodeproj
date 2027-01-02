@@ -41,11 +41,11 @@ module Xcodeproj
       #         Each entry can be either a 'Run Script' or a 'Send Email' action.
       #
       def pre_actions=(pre_actions)
-        @xml_element.delete_element('PreActions')
+        delete_list('PreActions')
         unless pre_actions.empty?
           pre_actions_element = @xml_element.add_element('PreActions')
           pre_actions.each do |entry_node|
-            pre_actions_element.add_element(entry_node.xml_element)
+            pre_actions_element.add_element(entry_node.unattached.xml_element)
           end
         end
         pre_actions
@@ -57,7 +57,7 @@ module Xcodeproj
       #
       def add_pre_action(pre_action)
         pre_actions = @xml_element.elements['PreActions'] || @xml_element.add_element('PreActions')
-        pre_actions.add_element(pre_action.xml_element)
+        pre_actions.add_element(pre_action.unattached.xml_element)
       end
 
       # @return [Array<ExecutionAction>]
@@ -77,11 +77,11 @@ module Xcodeproj
       #        Each entry can be either a 'Run Script' or a 'Send Email' action.
       #
       def post_actions=(post_actions)
-        @xml_element.delete_element('PostActions')
+        delete_list('PostActions')
         unless post_actions.empty?
           post_actions_element = @xml_element.add_element('PostActions')
           post_actions.each do |entry_node|
-            post_actions_element.add_element(entry_node.xml_element)
+            post_actions_element.add_element(entry_node.unattached.xml_element)
           end
         end
         post_actions
@@ -93,7 +93,7 @@ module Xcodeproj
       #
       def add_post_action(post_action)
         post_actions = @xml_element.elements['PostActions'] || @xml_element.add_element('PostActions')
-        post_actions.add_element(post_action.xml_element)
+        post_actions.add_element(post_action.unattached.xml_element)
       end
     end
   end

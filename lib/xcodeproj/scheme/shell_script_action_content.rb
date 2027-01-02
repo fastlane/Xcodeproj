@@ -67,10 +67,10 @@ module Xcodeproj
       #        Set the BuildableReference (Xcode target) associated with this ActionContent
       #
       def buildable_reference=(ref)
-        @xml_element.delete_element('EnvironmentBuildable')
+        delete_list('EnvironmentBuildable')
 
         env_buildable = @xml_element.add_element('EnvironmentBuildable')
-        env_buildable.add_element(ref.xml_element)
+        env_buildable.add_element(ref.unattached.xml_element)
       end
     end
   end

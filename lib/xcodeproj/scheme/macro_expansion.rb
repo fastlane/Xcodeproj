@@ -26,8 +26,8 @@ module Xcodeproj
       #
       def buildable_reference=(ref)
         @xml_element.delete_element('BuildableReference')
-        @xml_element.add_element(ref.xml_element)
-        @buildable_reference = ref
+        @buildable_reference = ref.unattached
+        @xml_element.add_element(@buildable_reference.xml_element)
       end
     end
   end
