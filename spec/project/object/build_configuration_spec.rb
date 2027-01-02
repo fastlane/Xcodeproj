@@ -133,7 +133,7 @@ module ProjectSpecs
           {
             '$A' => 'a', 'x $A/y.z' => 'x a/y.z', '$A_B-$A' => 'b-a', # the whole name is used
             '$A.b' => '$A.b', # a dot is part of the name
-            'pa$word' => 'pa$word', '$1' => '$1', # not a setting
+            'pa$word' => 'pa$word', '$1' => '$1' # not a setting
           }.each do |value, expected|
             @configuration.build_settings['KEY'] = value
             @configuration.resolve_build_setting('KEY').should == expected
