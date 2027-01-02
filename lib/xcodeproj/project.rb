@@ -794,9 +794,12 @@ module Xcodeproj
       if build_configuration = build_configuration_list[name]
         build_configuration
       else
+        common_settings = Constants::PROJECT_DEFAULT_BUILD_SETTINGS
+        unless common_settings.key?(type)
+          raise Informative, "Unknown type `#{type.inspect}` for the build configuration `#{name}`: use `:debug` or `:release`."
+        end
         build_configuration = new(XCBuildConfiguration)
         build_configuration.name = name
-        common_settings = Constants::PROJECT_DEFAULT_BUILD_SETTINGS
         settings = ProjectHelper.deep_dup(common_settings[:all])
         settings.merge!(ProjectHelper.deep_dup(common_settings[type]))
         build_configuration.build_settings = settings
