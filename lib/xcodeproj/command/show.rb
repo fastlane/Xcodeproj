@@ -20,7 +20,7 @@ module Xcodeproj
         super
       end
 
-      def validate
+      def validate!
         super
         unless [nil, :hash, :tree_hash, :raw].include?(@output_format)
           help! "Unknown format `#{@output_format}`"
