@@ -26,6 +26,8 @@ module Xcodeproj
     #
     LAST_KNOWN_ARCHIVE_VERSION = 1
 
+    # @deprecated This constant will be removed in 2.0
+    #
     # @return [String] The last known Swift version (stable).
     #
     LAST_KNOWN_SWIFT_VERSION = '5.0'

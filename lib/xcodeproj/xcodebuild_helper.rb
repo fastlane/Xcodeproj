@@ -1,6 +1,8 @@
 module Xcodeproj
   # Helper class which returns information from xcodebuild.
   #
+  # @deprecated This class will be removed in 2.0
+  #
   class XcodebuildHelper
     def initialize
       @needs_to_parse_sdks = true
