@@ -22,12 +22,15 @@ module Xcodeproj
       if !binary && file_in_conflict?(contents)
         raise Informative, "The file `#{path}` is in a merge conflict."
       end
+      raise Informative, "The file `#{path}` is empty." if !binary && contents.strip.empty?
       case binary ? :binary : Nanaimo::Reader.plist_type(contents)
       when :xml, :binary
         CFPropertyList.native_types(CFPropertyList::List.new(:data => contents).value)
       else
         Nanaimo::Reader.new(contents).parse!.as_ruby
       end
+    rescue Nanaimo::Reader::ParseError => e
+      raise Informative, "The file `#{path}` can't be read: #{e.message.sub('[!] ', '')}"
     end
 
     # Serializes a hash as an XML property list file.
