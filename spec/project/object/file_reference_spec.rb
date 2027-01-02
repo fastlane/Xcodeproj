@@ -65,6 +65,11 @@ module ProjectSpecs
       @file.last_known_file_type.should == 'sourcecode.c.objc'
     end
 
+    it 'sets the last known file type of an xcframework' do
+      file = @project.new_file('Library.xcframework')
+      file.last_known_file_type.should == 'wrapper.xcframework'
+    end
+
     it 'sets its explicit file type' do
       @file.explicit_file_type = nil
       @file.set_explicit_file_type('custom')
