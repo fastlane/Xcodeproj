@@ -275,8 +275,7 @@ module Xcodeproj
       [:release, :swift] => {
         # Swift optimization settings are provided by the project settings
       }.freeze,
-      [:debug, :static_library, :swift] => {
-      }.freeze,
+      [:debug, :static_library, :swift] => {}.freeze,
       [:framework] => {
         'CURRENT_PROJECT_VERSION'           => '1',
         'DEFINES_MODULE'                    => 'YES',

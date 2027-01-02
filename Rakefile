@@ -168,7 +168,7 @@ begin
           next unless path.file?
           contents = path.read
           contents.sub! %r{\A(//.*\n)+}, ''
-          contents.sub! /\A\s+/, ''
+          contents.sub!(/\A\s+/, '')
           contents << "\n" unless contents.end_with?("\n")
           path.open('w') { |f| f.write(contents) }
         end

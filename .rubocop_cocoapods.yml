@@ -1,11 +1,13 @@
 AllCops:
   Include:
-    - ./Rakefile
-    - ./Gemfile
-    - ./*.gemspec
+    - '**/*.rb'
+    - '**/*.rake'
+    - '**/Rakefile'
+    - '**/Gemfile'
+    - '**/*.gemspec'
   Exclude:
-    - ./spec/fixtures/**/*
-    - ./vendor/bundle/**/*
+    - spec/fixtures/**/*
+    - vendor/bundle/**/*
   SuggestExtensions: false
   NewCops: enable
 
@@ -53,6 +55,14 @@ Style/TrailingCommaInArguments:
 Style/TrailingCommaInArrayLiteral:
   EnforcedStyleForMultiline: comma
 
+Style/TrailingCommaInHashLiteral:
+  EnforcedStyleForMultiline: comma
+
+Layout/HashAlignment:
+  EnforcedHashRocketStyle:
+    - key
+    - table
+
 Layout/MultilineOperationIndentation:
   EnforcedStyle: indented
 
@@ -62,6 +72,8 @@ Style/FrozenStringLiteralComment:
 Style/PercentLiteralDelimiters:
   PreferredDelimiters:
     default: ()
+    '%i': ()
+    '%w': ()
 
 # Clashes with CLAide Command#validate!
 Style/GuardClause:
