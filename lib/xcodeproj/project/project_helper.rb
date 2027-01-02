@@ -142,7 +142,7 @@ module Xcodeproj
         target = project.new(PBXAggregateTarget)
         project.targets << target
         target.name = name
-        target.build_configuration_list = configuration_list(project, platform, deployment_target)
+        target.build_configuration_list = configuration_list(project, platform, deployment_target, :none)
         target
       end
 
@@ -175,7 +175,7 @@ module Xcodeproj
         target = project.new(PBXLegacyTarget)
         project.targets << target
         target.name = name
-        target.build_configuration_list = configuration_list(project)
+        target.build_configuration_list = configuration_list(project, nil, nil, :none)
         target.build_tool_path = build_tool_path
         target.build_arguments_string = build_arguments_string
         target.build_working_directory = build_working_directory
@@ -201,7 +201,7 @@ module Xcodeproj
       #
       # @param  [Symbol] target_product_type
       #         the product type of the target, can be any of `Constants::PRODUCT_TYPE_UTI.values`
-      #         or `Constants::PRODUCT_TYPE_UTI.keys`.
+      #         or `Constants::PRODUCT_TYPE_UTI.keys`, or `:none` for a target without a product.
       #
       # @param  [Symbol] language
       #         the primary language of the target, can be `:objc` or `:swift`.
@@ -253,7 +253,8 @@ module Xcodeproj
       # @param  [Symbol] target_product_type
       #         the product type of the target, can be any of
       #         `Constants::PRODUCT_TYPE_UTI.values`
-      #         or `Constants::PRODUCT_TYPE_UTI.keys`. Default is :application.
+      #         or `Constants::PRODUCT_TYPE_UTI.keys`, or `:none` for a target without a product.
+      #         Default is :application.
       #
       # @param  [Symbol] language
       #         the primary language of the target, can be `:objc` or `:swift`.

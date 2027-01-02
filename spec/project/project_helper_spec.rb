@@ -140,6 +140,18 @@ module ProjectSpecs
         target.build_phases.should.be.empty
       end
 
+      it "doesn't add the settings of an application to targets without a product" do
+        targets = [
+          @helper.new_aggregate_target(@project, 'Aggregate', nil, nil),
+          @helper.new_legacy_target(@project, 'Legacy'),
+        ]
+        targets.each do |target|
+          target.add_build_configuration('App Store', :release)
+          target.build_configurations.map(&:name).sort.should == ['App Store', 'Debug', 'Release']
+          target.build_configurations.each { |configuration| configuration.build_settings.should == {} }
+        end
+      end
+
       it 'creates a new legacy target' do
         target = @helper.new_legacy_target(@project, 'Pods')
         target.name.should == 'Pods'
