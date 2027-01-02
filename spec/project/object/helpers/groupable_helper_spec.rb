@@ -243,6 +243,12 @@ module ProjectSpecs
         @group.path.should == '/Files'
       end
 
+      it 'accepts a path that starts with a build setting for an absolute source tree' do
+        file = @project.new_file('$(DERIVED_FILE_DIR)/File.m', :absolute)
+        file.source_tree.should == '<absolute>'
+        file.path.should == '$(DERIVED_FILE_DIR)/File.m'
+      end
+
       it 'raises if a relative path is provided for an absolute source tree' do
         should.raise do
           @helper.set_path_with_source_tree(@group, 'Files', :absolute)
