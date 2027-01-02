@@ -20,7 +20,6 @@ module Xcodeproj
         verify_no_duplicates!(all_objects, all_new_objects_by_project)
         @projects.each { |project| fixup_uuid_references(project, all_objects_by_uuid) }
         new_objects_by_project.each do |project, new_objects_by_uuid|
-          project.instance_variable_set(:@generated_uuids, project.instance_variable_get(:@available_uuids))
           project.instance_variable_set(:@objects_by_uuid, new_objects_by_uuid)
         end
       end

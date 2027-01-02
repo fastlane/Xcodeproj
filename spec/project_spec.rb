@@ -619,6 +619,15 @@ module ProjectSpecs
           project.root_object.uuid.should == '58C5CB80A8C53842A0F017EE22887DF0'
         end
 
+        # CocoaPods numbers its UUIDs from the size of this list, so it would use the same ones again
+        it 'keeps the list of the generated UUIDs' do
+          project = Xcodeproj::Project.new('path.xcodeproj')
+          generated = project.generated_uuids.dup
+          project.predictabilize_uuids
+
+          project.generated_uuids.should == generated
+        end
+
         it 'updates TargetAttributes' do
           project = Xcodeproj::Project.new('path.xcodeproj')
           project.add_build_configuration('Config', :debug)
