@@ -80,10 +80,10 @@ module Xcodeproj
       #         Sets the list of TestableReference (test bundles) associated with this Test Action
       #
       def testables=(testables)
-        @xml_element.delete_element('Testables')
+        delete_list('Testables')
         testables_element = @xml_element.add_element('Testables')
         testables.each do |testable|
-          testables_element.add_element(testable.xml_element)
+          testables_element.add_element(testable.unattached.xml_element)
         end
         testables
       end
@@ -93,7 +93,7 @@ module Xcodeproj
       #
       def add_testable(testable)
         testables = @xml_element.elements['Testables'] || @xml_element.add_element('Testables')
-        testables.add_element(testable.xml_element)
+        testables.add_element(testable.unattached.xml_element)
       end
 
       # @return [Array<MacroExpansion>]
@@ -110,9 +110,9 @@ module Xcodeproj
       #
       def add_macro_expansion(macro_expansion)
         if testables = @xml_element.elements['Testables']
-          @xml_element.insert_before(testables, macro_expansion.xml_element)
+          @xml_element.insert_before(testables, macro_expansion.unattached.xml_element)
         else
-          @xml_element.add_element(macro_expansion.xml_element)
+          @xml_element.add_element(macro_expansion.unattached.xml_element)
         end
       end
 
@@ -129,7 +129,7 @@ module Xcodeproj
       #
       def environment_variables=(env_vars)
         @xml_element.delete_element(XCScheme::VARIABLES_NODE)
-        @xml_element.add_element(env_vars.xml_element) if env_vars
+        @xml_element.add_element(env_vars.unattached.xml_element) if env_vars
         env_vars
       end
 
@@ -147,7 +147,7 @@ module Xcodeproj
       #
       def command_line_arguments=(arguments)
         @xml_element.delete_element(XCScheme::COMMAND_LINE_ARGS_NODE)
-        @xml_element.add_element(arguments.xml_element) if arguments
+        @xml_element.add_element(arguments.unattached.xml_element) if arguments
         arguments
       end
 
@@ -168,10 +168,10 @@ module Xcodeproj
       def code_coverage_targets=(buildable_references)
         @xml_element.attributes['onlyGenerateCoverageForSpecifiedTargets'] = bool_to_string(true)
 
-        @xml_element.delete_element('CodeCoverageTargets')
+        delete_list('CodeCoverageTargets')
         coverage_targets_element = @xml_element.add_element('CodeCoverageTargets')
         buildable_references.each do |reference|
-          coverage_targets_element.add_element(reference.xml_element)
+          coverage_targets_element.add_element(reference.unattached.xml_element)
         end
 
         code_coverage_targets
@@ -184,7 +184,7 @@ module Xcodeproj
         @xml_element.attributes['onlyGenerateCoverageForSpecifiedTargets'] = bool_to_string(true)
 
         coverage_targets_element = @xml_element.elements['CodeCoverageTargets'] || @xml_element.add_element('CodeCoverageTargets')
-        coverage_targets_element.add_element(buildable_reference.xml_element)
+        coverage_targets_element.add_element(buildable_reference.unattached.xml_element)
 
         code_coverage_targets
       end
@@ -270,7 +270,7 @@ module Xcodeproj
         #         The BuildableReference to add to the list of targets this action will build
         #
         def add_buildable_reference(ref)
-          @xml_element.add_element(ref.xml_element)
+          @xml_element.add_element(ref.unattached.xml_element)
         end
 
         # @param [BuildableReference] ref
@@ -294,13 +294,13 @@ module Xcodeproj
         #         Set the list of SkippedTest this action will skip.
         #
         def skipped_tests=(tests)
-          @xml_element.delete_element('SkippedTests')
+          delete_list('SkippedTests')
           if tests.nil?
             return
           end
           entries = @xml_element.add_element('SkippedTests')
           tests.each do |skipped|
-            entries.add_element(skipped.xml_element)
+            entries.add_element(skipped.unattached.xml_element)
           end
         end
 
@@ -309,7 +309,7 @@ module Xcodeproj
         #
         def add_skipped_test(skipped_test)
           entries = @xml_element.elements['SkippedTests'] || @xml_element.add_element('SkippedTests')
-          entries.add_element(skipped_test.xml_element)
+          entries.add_element(skipped_test.unattached.xml_element)
         end
 
         # @return [Bool]
@@ -340,11 +340,11 @@ module Xcodeproj
         #         Set the list of SelectedTest this action will run.
         #
         def selected_tests=(tests)
-          @xml_element.delete_element('SelectedTests')
+          delete_list('SelectedTests')
           return if tests.nil?
           entries = @xml_element.add_element('SelectedTests')
           tests.each do |selected|
-            entries.add_element(selected.xml_element)
+            entries.add_element(selected.unattached.xml_element)
           end
         end
 
@@ -353,7 +353,7 @@ module Xcodeproj
         #
         def add_selected_test(selected_test)
           entries = @xml_element.elements['SelectedTests'] || @xml_element.add_element('SelectedTests')
-          entries.add_element(selected_test.xml_element)
+          entries.add_element(selected_test.unattached.xml_element)
         end
 
         class Test < XMLElementWrapper

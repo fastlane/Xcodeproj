@@ -21,7 +21,31 @@ module Xcodeproj
         out
       end
 
+      # An XML element can only be in one place: adding it to a second one would remove it from the first.
+      #
+      # @return [XMLElementWrapper]
+      #         This object, or a copy of it if its XML element is already part of another one.
+      #
+      # @visibility private
+      #
+      def unattached
+        return self unless @xml_element.parent
+        copy = self.class.allocate
+        copy.instance_variable_set(:@xml_element, @xml_element.deep_clone)
+        copy
+      end
+
       private
+
+      # Deletes an element that only groups others, and detaches these so that they can be added again without a copy.
+      #
+      # @param [String] tag_name
+      #        The name of the element to delete
+      #
+      def delete_list(tag_name)
+        list = @xml_element.delete_element(tag_name)
+        list.elements.to_a.each(&:remove) if list
+      end
 
       # This is a method intended to be used to facilitate the implementation of the initializers.
       #

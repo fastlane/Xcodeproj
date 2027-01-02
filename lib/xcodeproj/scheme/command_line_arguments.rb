@@ -46,6 +46,7 @@ module Xcodeproj
                              CommandLineArgument.new(argument)
                            end
         all_arguments.each { |existing_var| remove_argument(existing_var) if existing_var.argument == command_line_arg.argument }
+        command_line_arg = command_line_arg.unattached
         @xml_element.add_element(command_line_arg.xml_element)
         @all_arguments << command_line_arg
       end

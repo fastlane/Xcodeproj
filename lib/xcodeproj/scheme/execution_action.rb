@@ -56,7 +56,7 @@ module Xcodeproj
           "ActionType `#{action_type}`" unless valid_action_content?(value)
 
         @xml_element.delete_element('ActionContent')
-        @xml_element.add_element(value.xml_element)
+        @xml_element.add_element(value.unattached.xml_element)
       end
 
       #-------------------------------------------------------------------------#

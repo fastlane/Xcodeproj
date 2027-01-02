@@ -50,7 +50,7 @@ module Xcodeproj
       #
       def buildable_product_runnable=(runnable)
         @xml_element.delete_element('BuildableProductRunnable')
-        @xml_element.add_element(runnable.xml_element) if runnable
+        @xml_element.add_element(runnable.unattached.xml_element) if runnable
       end
     end
   end

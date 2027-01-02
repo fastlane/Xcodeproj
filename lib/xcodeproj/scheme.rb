@@ -100,8 +100,8 @@ module Xcodeproj
     #
     def build_action=(action)
       @scheme.delete_element('BuildAction')
-      @scheme.add_element(action.xml_element)
-      @build_action = action
+      @build_action = action.unattached
+      @scheme.add_element(@build_action.xml_element)
     end
 
     # @return [XCScheme::TestAction]
@@ -116,8 +116,8 @@ module Xcodeproj
     #
     def test_action=(action)
       @scheme.delete_element('TestAction')
-      @scheme.add_element(action.xml_element)
-      @test_action = action
+      @test_action = action.unattached
+      @scheme.add_element(@test_action.xml_element)
     end
 
     # @return [XCScheme::LaunchAction]
@@ -132,8 +132,8 @@ module Xcodeproj
     #
     def launch_action=(action)
       @scheme.delete_element('LaunchAction')
-      @scheme.add_element(action.xml_element)
-      @launch_action = action
+      @launch_action = action.unattached
+      @scheme.add_element(@launch_action.xml_element)
     end
 
     # @return [XCScheme::ProfileAction]
@@ -148,8 +148,8 @@ module Xcodeproj
     #
     def profile_action=(action)
       @scheme.delete_element('ProfileAction')
-      @scheme.add_element(action.xml_element)
-      @profile_action = action
+      @profile_action = action.unattached
+      @scheme.add_element(@profile_action.xml_element)
     end
 
     # @return [XCScheme::AnalyzeAction]
@@ -164,8 +164,8 @@ module Xcodeproj
     #
     def analyze_action=(action)
       @scheme.delete_element('AnalyzeAction')
-      @scheme.add_element(action.xml_element)
-      @analyze_action = action
+      @analyze_action = action.unattached
+      @scheme.add_element(@analyze_action.xml_element)
     end
 
     # @return [XCScheme::ArchiveAction]
@@ -180,8 +180,8 @@ module Xcodeproj
     #
     def archive_action=(action)
       @scheme.delete_element('ArchiveAction')
-      @scheme.add_element(action.xml_element)
-      @archive_action = action
+      @archive_action = action.unattached
+      @scheme.add_element(@archive_action.xml_element)
     end
 
     # @!group Target methods
