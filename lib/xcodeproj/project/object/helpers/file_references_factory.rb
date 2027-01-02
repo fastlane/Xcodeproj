@@ -232,12 +232,6 @@ module Xcodeproj
             end
           end
 
-          def find_products_group_ref(group, should_create = false)
-            product_group_ref =
-              (group.project.root_object.product_ref_group ||= group.project.main_group.find_subpath('Products', should_create))
-            product_group_ref
-          end
-
           # Find the remote info name for a new sub project.
           #
           # @param  [PBXFileReference] ref
