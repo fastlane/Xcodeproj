@@ -221,6 +221,22 @@ EOS
         end.should.raise(Xcodeproj::Informative)
       end
 
+      it 'names the file and shows the line when the file is damaged' do
+        @plist.open('w') { |f| f.write("{\n\tbuildSettings = {z\n\t\tBUILD = 1;\n\t};\n}\n") }
+        error = lambda { Plist.read_from_path(@plist) }.should.raise(Xcodeproj::Informative)
+        error.message.should.include("The file `#{@plist}` can't be read: Dictionary missing value")
+        error.message.should.include("3>  \t\tBUILD = 1;")
+        error.message.scan('[!]').count.should == 1
+      end
+
+      it 'names the file when it is empty' do
+        ['', "\n"].each do |contents|
+          @plist.open('w') { |f| f.write(contents) }
+          error = lambda { Plist.read_from_path(@plist) }.should.raise(Xcodeproj::Informative)
+          error.message.should.include("The file `#{@plist}` is empty.")
+        end
+      end
+
       it 'has reasonably strict detection of conflict markers' do
         very_similar = "\n<<<<<<<<\nwords and stuff go here\n========\nother, different words go here\n>>>>>>>>"
         Plist.write_to_path({ 'FooterText' => very_similar }, @plist)
