@@ -3,22 +3,25 @@ module Xcodeproj
     class UUIDGenerator
       require 'digest'
 
+      TREE_HASH_UUID_KEYS = %w[containerPortal remoteGlobalIDString].freeze
+      private_constant :TREE_HASH_UUID_KEYS
+
       def initialize(projects)
         @projects = Array(projects)
         @paths_by_object = {}
       end
 
       def generate!
+        @all_objects_by_uuid = @projects.map(&:objects_by_uuid).inject(:merge) || {}
         generate_all_paths_by_objects(@projects)
 
         new_objects_by_project = Hash[@projects.map do |project|
           [project, switch_uuids(project)]
         end]
         all_new_objects_by_project = new_objects_by_project.values.flat_map(&:values)
-        all_objects_by_uuid = @projects.map(&:objects_by_uuid).inject(:merge)
         all_objects = @projects.flat_map(&:objects)
         verify_no_duplicates!(all_objects, all_new_objects_by_project)
-        @projects.each { |project| fixup_uuid_references(project, all_objects_by_uuid) }
+        @projects.each { |project| fixup_uuid_references(project, @all_objects_by_uuid) }
         new_objects_by_project.each do |project, new_objects_by_uuid|
           project.instance_variable_set(:@objects_by_uuid, new_objects_by_uuid)
         end
@@ -122,7 +125,12 @@ module Xcodeproj
         case object
         when Hash
           object.sort.each_with_object('') do |(key, value), string|
-            string << key << ':' << tree_hash_to_path(value, depth - 1) << ','
+            path_value = if depth > 1 && TREE_HASH_UUID_KEYS.include?(key) && value.is_a?(String)
+                           stable_identifier_for_uuid(value)
+                         else
+                           tree_hash_to_path(value, depth - 1)
+                         end
+            string << key << ':' << path_value << ','
           end
         when Array
           object.map do |value|
@@ -131,6 +139,14 @@ module Xcodeproj
         else
           object.to_s
         end
+      end
+
+      def stable_identifier_for_uuid(uuid)
+        referenced = @all_objects_by_uuid[uuid]
+        return uuid unless referenced
+
+        name = (referenced.hierarchy_path if referenced.respond_to?(:hierarchy_path)) || referenced.display_name
+        "#{referenced.project.path.basename}/#{referenced.isa}/#{name}"
       end
     end
   end
