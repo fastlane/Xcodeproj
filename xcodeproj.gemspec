@@ -8,6 +8,7 @@ Gem::Specification.new do |s|
   s.email    = 'eloy.de.enige@gmail.com'
   s.homepage = 'https://github.com/fastlane/xcodeproj'
   s.authors  = ['Eloy Duran']
+  s.metadata = { 'rubygems_mfa_required' => 'true' }
 
   s.summary     = 'Create and modify Xcode projects from Ruby.'
   s.description = %(
