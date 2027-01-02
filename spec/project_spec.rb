@@ -579,6 +579,31 @@ module ProjectSpecs
         (files.map(&:uuid) - build_files.map { |build_file| build_file.file_ref.uuid }).should == []
       end
 
+      it 'does not change the UUIDs of files between versions' do
+        project = Xcodeproj::Project.new('path.xcodeproj')
+        files = %w(A B).map { |folder| project.new_group('Same').new_file("#{folder}.m") }
+        files << project.new_group('Same').new_file('A.m')
+        project.predictabilize_uuids
+        files.map(&:uuid).should == %w(
+          0CBBF0D0BE9E2528497C8463616F879E
+          6B675CC4531B7745883CFA7D23E26302
+          2A64D58C02A9FA3C3D9F26E0FD001EFD
+        )
+      end
+
+      it 'does not keep the paths of all files in memory' do
+        require 'objspace'
+        group = @project.new_group('Group')
+        500.times { |i| group.new_file("File#{i}.m") }
+        generator = Xcodeproj::Project::UUIDGenerator.new(@project)
+        GC.start
+        before = ObjectSpace.memsize_of_all(String)
+        generator.generate!
+        GC.start
+        (ObjectSpace.memsize_of_all(String) - before).should < 5_000_000
+        generator.should.not.be.nil
+      end
+
       describe 'two projects created with the same steps' do
         create_project = ->(i) do
           project = Xcodeproj::Project.new("path#{i}.xcodeproj")

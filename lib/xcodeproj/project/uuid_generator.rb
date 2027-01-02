@@ -35,7 +35,7 @@ module Xcodeproj
       def verify_no_duplicates!(all_objects, all_new_objects)
         duplicates = all_objects - all_new_objects
         UserInterface.warn "[Xcodeproj] Generated duplicate UUIDs:\n\n" <<
-          duplicates.map { |d| "#{d.isa} -- #{@paths_by_object[d]}" }.join("\n") unless duplicates.empty?
+          duplicates.map { |d| "#{d.isa} -- #{d.display_name}" }.join("\n") unless duplicates.empty?
       end
 
       def fixup_uuid_references(target_project, all_objects_by_uuid)
@@ -66,33 +66,36 @@ module Xcodeproj
       def generate_all_paths_by_objects(projects)
         projects.each do |project|
           @uses_of_path = Hash.new(0)
-          generate_paths(project.root_object, project.path.basename.to_s)
+          generate_paths(project.root_object, Digest::MD5.new << project.path.basename.to_s)
         end
       end
 
-      def generate_paths(object, path = '')
-        existing = @paths_by_object[object] || path
-        return existing if @paths_by_object.key?(object)
+      # @param  [Digest::MD5] path
+      #         the checksum of the path so far. A path contains the names of all the files next to the object, so
+      #         keeping it as text needs gigabytes for a group of thousands of files.
+      #
+      def generate_paths(object, path)
+        return if @paths_by_object.key?(object)
         # Number the objects that have the path of an earlier one, or they would get its UUID and be lost
-        uses = @uses_of_path[path] += 1
-        path += "/#{uses}" if uses > 1
-        @paths_by_object[object] = path.size > existing.size ? path : existing
+        uses = @uses_of_path[path.digest] += 1
+        path << "/#{uses}" if uses > 1
+        @paths_by_object[object] = path
 
         object.to_one_attributes.each do |attrb|
           obj = attrb.get_value(object)
-          generate_paths(obj, path + '/' << attrb.plist_name) if obj
+          generate_paths(obj, path.dup << '/' << attrb.plist_name) if obj
         end
 
         object.to_many_attributes.each do |attrb|
           attrb.get_value(object).each do |o|
-            generate_paths(o, path + '/' << attrb.plist_name << "/#{path_component_for_object(o)}")
+            generate_paths(o, path.dup << '/' << attrb.plist_name << "/#{path_component_for_object(o)}")
           end
         end
 
         object.references_by_keys_attributes.each do |attrb|
           attrb.get_value(object).each do |dictionary|
             dictionary.each do |key, value|
-              generate_paths(value, path + '/' << attrb.plist_name << "/k:#{key}/#{path_component_for_object(value)}")
+              generate_paths(value, path.dup << '/' << attrb.plist_name << "/k:#{key}/#{path_component_for_object(value)}")
             end
           end
         end
@@ -109,7 +112,7 @@ module Xcodeproj
       end
 
       def uuid_for_path(path)
-        Digest::MD5.hexdigest(path).upcase
+        path.hexdigest.upcase
       end
 
       def path_component_for_object(object)
