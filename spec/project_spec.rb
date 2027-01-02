@@ -634,6 +634,77 @@ module ProjectSpecs
           }
         end
 
+        it 'generates stable UUIDs for projects with target dependencies' do
+          build_project = -> do
+            project = Xcodeproj::Project.new('App.xcodeproj')
+            app = project.new_target(:application, 'App', :ios, '12.0')
+            share_ext = project.new_target(:app_extension, 'ShareExt', :ios, '12.0')
+            widget_ext = project.new_target(:app_extension, 'WidgetExt', :ios, '12.0')
+            app.add_dependency(share_ext)
+            app.add_dependency(widget_ext)
+            project.predictabilize_uuids
+            project
+          end
+
+          project1 = build_project[]
+          project2 = build_project[]
+
+          project1.uuids.sort.should == project2.uuids.sort
+          project1.uuids.size.should == project1.uuids.uniq.size
+
+          app = project1.targets.find { |t| t.name == 'App' }
+          share_ext = project1.targets.find { |t| t.name == 'ShareExt' }
+          widget_ext = project1.targets.find { |t| t.name == 'WidgetExt' }
+          app.dependencies.map(&:uuid).uniq.size.should == 2
+          portals = app.dependencies.map { |d| d.target_proxy.container_portal }
+          portals.should == [project1.root_object.uuid, project1.root_object.uuid]
+          remote_ids = app.dependencies.map { |d| d.target_proxy.remote_global_id_string }
+          remote_ids.should == [share_ext.uuid, widget_ext.uuid]
+        end
+
+        it 'generates stable UUIDs for cross-project target dependencies' do
+          base_dir = SpecHelper.temporary_directory.join('cross_project_uuids')
+          build_projects = ->(dir) do
+            FileUtils.mkdir_p(dir)
+            sub = Xcodeproj::Project.new(dir.join('Sub.xcodeproj'))
+            sub_target = sub.new_target(:framework, 'SubFramework', :ios, '12.0')
+            sub.save
+
+            app = Xcodeproj::Project.new(dir.join('App.xcodeproj'))
+            app_target = app.new_target(:application, 'App', :ios, '12.0')
+            sub_ref = app.main_group.new_file(sub.path)
+
+            proxy = app.new(Xcodeproj::Project::Object::PBXContainerItemProxy)
+            proxy.container_portal = sub_ref.uuid
+            proxy.proxy_type = '1'
+            proxy.remote_global_id_string = sub_target.uuid
+            proxy.remote_info = sub_target.name
+
+            dependency = app.new(Xcodeproj::Project::Object::PBXTargetDependency)
+            dependency.name = sub_target.name
+            dependency.target_proxy = proxy
+            app_target.dependencies << dependency
+
+            Xcodeproj::Project.predictabilize_uuids([app, sub])
+            [app, sub]
+          end
+
+          begin
+            app1, sub1 = build_projects[base_dir.join('run1')]
+            app2, sub2 = build_projects[base_dir.join('run2')]
+
+            app1.uuids.sort.should == app2.uuids.sort
+            sub1.uuids.sort.should == sub2.uuids.sort
+            app1.uuids.size.should == app1.uuids.uniq.size
+            sub1.uuids.size.should == sub1.uuids.uniq.size
+            proxy = app1.targets.first.dependencies.first.target_proxy
+            proxy.container_portal.should == app1.main_group.files.find { |f| f.path == 'Sub.xcodeproj' }.uuid
+            proxy.remote_global_id_string.should == sub1.targets.first.uuid
+          ensure
+            FileUtils.rm_rf(base_dir)
+          end
+        end
+
         Pathname.glob("#{fixture_path}/**/*.xcodeproj").each do |path|
           next if path.to_s.include?('ProjectInMergeConflict/')
           open_project = ->() do
@@ -642,6 +713,13 @@ module ProjectSpecs
           describe path.basename do
             it 'has predictable UUIDs' do
               open_project[].should.eql open_project[]
+            end
+
+            it 'is idempotent' do
+              project = open_project[]
+              uuids = project.uuids.sort
+              project.predictabilize_uuids
+              project.uuids.sort.should == uuids
             end
 
             it 'does not have duplicate UUIDS' do
