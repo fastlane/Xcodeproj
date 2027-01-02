@@ -124,9 +124,9 @@ module Xcodeproj
         new_objects_value_1.each do |entry_value_1|
           if entry_value_1.is_a?(Hash)
             id_value = id_of_entry(entry_value_1, id_key)
-            entry_value_2 = new_objects_value_2.find do |entry|
+            entry_value_2 = id_value && new_objects_value_2.find do |entry|
               id_of_entry(entry, id_key) == id_value
-            end if id_value
+            end
             if entry_value_2
               matched_value_1 << entry_value_1
               matched_value_2 << entry_value_2
