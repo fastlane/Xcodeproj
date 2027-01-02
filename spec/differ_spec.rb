@@ -205,6 +205,39 @@ module Xcodeproj
           },
         }
       end
+
+      def project_reference(name, path)
+        {
+          'ProductGroup' => { 'displayName' => 'Products', 'isa' => 'PBXGroup', 'children' => [] },
+          'ProjectRef' => { 'displayName' => name, 'isa' => 'PBXFileReference', 'path' => path },
+        }
+      end
+
+      it 'lists references to different projects' do
+        foo = project_reference('Foo.xcodeproj', 'Foo/Foo.xcodeproj')
+        bar = project_reference('Bar.xcodeproj', 'Bar/Bar.xcodeproj')
+        diff = Differ.project_diff({ 'projectReferences' => [foo] }, 'projectReferences' => [bar])
+        diff.should == { 'projectReferences' => { 'project_1' => [foo], 'project_2' => [bar] } }
+      end
+
+      it 'uses the name of the project in the differences of a project reference' do
+        old = project_reference('Foo.xcodeproj', 'Foo/Foo.xcodeproj')
+        new = project_reference('Foo.xcodeproj', 'New/Foo.xcodeproj')
+        bar = project_reference('Bar.xcodeproj', 'Bar/Bar.xcodeproj')
+        diff = Differ.project_diff({ 'projectReferences' => [old] }, 'projectReferences' => [bar, new])
+        diff.should == {
+          'projectReferences' => {
+            'project_2' => [bar],
+            :diff => {
+              'Foo.xcodeproj' => {
+                'ProjectRef' => {
+                  'path' => { 'project_1' => 'Foo/Foo.xcodeproj', 'project_2' => 'New/Foo.xcodeproj' },
+                },
+              },
+            },
+          },
+        }
+      end
     end
 
     #-------------------------------------------------------------------------#

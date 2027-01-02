@@ -123,9 +123,9 @@ module Xcodeproj
         matched_value_2 = []
         new_objects_value_1.each do |entry_value_1|
           if entry_value_1.is_a?(Hash)
-            id_value = entry_value_1[id_key]
-            entry_value_2 = new_objects_value_2.find do |entry|
-              entry[id_key] == id_value
+            id_value = id_of_entry(entry_value_1, id_key)
+            entry_value_2 = id_value && new_objects_value_2.find do |entry|
+              id_of_entry(entry, id_key) == id_value
             end
             if entry_value_2
               matched_value_1 << entry_value_1
@@ -232,6 +232,22 @@ module Xcodeproj
     #
     def self.ensure_class(object, klass)
       raise "Wrong type `#{object.inspect}`" unless object.is_a?(klass)
+    end
+
+    # Returns the value that identifies an entry of an array.
+    #
+    # @param  [Object] entry
+    #         The entry.
+    #
+    # @param  [Object] id_key
+    #         The key used to identify hashes.
+    #
+    # @return [Object] The value, for a reference to another project the one of its file reference.
+    # @return [Nil] if the entry can't be identified.
+    #
+    def self.id_of_entry(entry, id_key)
+      return unless entry.is_a?(Hash)
+      entry[id_key] || id_of_entry(entry['ProjectRef'], id_key)
     end
 
     # Returns the difference between two arrays, taking into account the number of times an element
