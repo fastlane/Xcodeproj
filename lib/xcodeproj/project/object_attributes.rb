@@ -326,7 +326,7 @@ module Xcodeproj
             end
           end
 
-          # rubocop:disable Style/PredicateName
+          # rubocop:disable Naming/PredicatePrefix
 
           # Defines a new relationship to a single and synthesises the
           # corresponding methods.
@@ -442,7 +442,7 @@ module Xcodeproj
             end
           end
 
-          # rubocop:enable Style/PredicateName
+          # rubocop:enable Naming/PredicatePrefix
 
           protected
 
